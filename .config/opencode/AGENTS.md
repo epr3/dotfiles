@@ -21,7 +21,7 @@ Repo `## Agent skills` choices override defaults. Check config-home `agent-skill
 
 ## Tools
 
-- Prefer `execute` for catalog calls; batch independent calls with `Promise.allSettled` and chain dependent calls. Use native tools or the native parallel wrapper for non-catalog tools; await required calls.
+- Use full Code Mode (`execute`) to discover and call catalog tools, batch independent calls with `Promise.allSettled`, chain dependent calls, and process results in JavaScript before returning relevant output. Use direct tools when required or unavailable in the catalog; await required calls.
 - Use code intelligence for navigation; check references before renames or signature changes and run available diagnostics on changed code.
 - Route delegated work to `explore` (read-only discovery), `implementer` (changes and checks), `tester` (checks and failure investigation without fixes), `reviewer`, `merger`, `researcher`, or `general` (other work).
 - Search `.scratch/` explicitly or with `glob` using `hidden: true`.
