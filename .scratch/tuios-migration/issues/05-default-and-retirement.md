@@ -18,6 +18,9 @@ After required isolated validation, make TUIOS the terminal emulator's default m
 
 - 2026-11-25 (user decision): remove Worktrunk entirely — its role is taken over by TUIOS's native worktree handling (see spec Amendments); the post-switch fetch and upstream rebase is dropped (TUIOS never fetches).
 - 2026-11-25 (user decision): familiar-key validation must cover Alt+arrows moving through Neovim splits then TUIOS panes (tuios-nvim-navigator + `nvim_navigation = true`; see /private/var/folders/9m/gz359d257bzc6w13j1frt4q80000gn/T/opencode/tuios-migration-notes/neovim-nav-notes.md). Also decide at retirement whether the Ghostty alt+arrow CSI remaps and the Zellij Kitty-protocol workaround (both Zellij-specific) stay or go; look-sync.nvim is optional/cosmetic.
+- 2026-11-26 (user decision): **accept the flagged Worktrunk gaps** (LLM commit messages, auto branch deletion, standalone squash/rebase, copy-ignored, for-each, prune, promote/relocate/tether) and proceed with removal.
+- 2026-11-26 (user authorization): the agent MAY run `./install --only link` after its changes are committed, and MAY run `brew uninstall` for zellij and worktrunk at the very end. No full bootstrap, no push.
+- 2026-11-26 (scope notes): also configure terminal-input startup (`startup.start_in_terminal_mode`), the built-in Catppuccin Macchiato theme, and the built-in Zellij keybinding preset where supported; switch the Ghostty `command` to TUIOS and decide the fate of the Ghostty alt+arrow CSI remaps; preserve historical ADRs, record the switch in a new dated ADR following docs/adr conventions.
 
 ## Blocked by
 
