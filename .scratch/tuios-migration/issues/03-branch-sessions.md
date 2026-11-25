@@ -1,19 +1,19 @@
-# 03: Add branch-oriented TUIOS sessions
+# 03: Adopt TUIOS-native worktree sessions
 
 **Status:** ready-for-agent
 
 ## What to build
 
-Make a Worktrunk switch create or select a dedicated TUIOS multiplexer session for the repository and branch, preserving existing sessions and the current worktree workflow.
+Replace the Worktrunk multiplexer integration with TUIOS's native worktree handling: `tuios worktree new` creates the worktree and its dedicated session, the sibling worktree convention is preserved via the `[worktree] path` template, session names use a collision-resistant repo+branch encoding, and existing sessions are reused untouched. Worktrunk itself is retired in ticket 05 after validation. See the spec's Amendments section (2026-11-25 user decision) and the shared notes: /private/var/folders/9m/gz359d257bzc6w13j1frt4q80000gn/T/opencode/tuios-migration-notes/worktrees-notes.md
 
 ## Acceptance criteria
 
-- [ ] Exercise the Worktrunk-to-TUIOS flow against an isolated daemon and temporary sessions, targeting the correct client or failing clearly when unsafe.
-- [ ] Distinguish repositories and branches without collisions, including same-named repositories and collision-prone branch names.
+- [ ] Exercise the TUIOS-native flow against an isolated daemon and temporary sessions: `tuios worktree new` with the sibling-convention `[worktree] path` template, correct create-or-reuse, targeting the correct client or failing clearly when unsafe.
+- [ ] Sessions named with a collision-resistant repo+branch encoding via `--name`; TUIOS's derived `<repo>-<branch>` naming (every `/` becomes `-`) is lossy and must not be relied on. Distinct repositories and branches never collide.
 - [ ] New sessions start in the intended worktree with OpenCode above lazygit and a shell, preserving current proportions where practical.
-- [ ] Reusing a session does not restart programs or rearrange its panes.
-- [ ] Preserve Worktrunk shell integration, sibling worktree convention, upstream setup, commands, and the existing fetch and rebase on switch unchanged.
-- [ ] Run proportionate ad hoc checks and stop for user review on material gaps; retain Zellij until final validation.
+- [ ] Reusing a session does not restart programs or rearrange its panes; hand-started sessions in existing worktrees are recognized and grouped.
+- [ ] Map Worktrunk's switch, list, merge, and step workflows to TUIOS-native equivalents (`worktree new`, session switching, `worktree ls` + MERGED, `ship` / `fan keep --merge`, `worktree rm`); record any workflow without a credible equivalent for user review.
+- [ ] Run proportionate ad hoc checks and stop for user review on material gaps; retain Zellij and Worktrunk until final validation.
 
 ## Blocked by
 

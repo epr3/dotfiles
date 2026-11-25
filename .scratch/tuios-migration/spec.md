@@ -6,7 +6,7 @@ I want TUIOS to be my default terminal multiplexer without losing the branch-ori
 
 ## Solution
 
-Make TUIOS the default multiplexer hosted by the terminal emulator, preserving familiar workflows where practical. Keep Worktrunk and its existing worktree behavior, adapting its multiplexer integration to create or reuse a dedicated multiplexer session for each repository and branch. New sessions receive the existing OpenCode, lazygit, and shell layout; existing sessions remain untouched.
+Make TUIOS the default multiplexer hosted by the terminal emulator, preserving familiar workflows where practical. Remove Worktrunk and adopt TUIOS's native worktree handling, preserving the sibling worktree convention via its `[worktree] path` template. New sessions receive the existing OpenCode, lazygit, and shell layout; existing sessions remain untouched.
 
 Demonstrate session switching and automatic per-pane Neovim recovery in an isolated daemon before changing the default or removing Zellij setup. If a material requirement cannot be met reliably, stop and consult the user rather than silently accepting a regression.
 
@@ -18,11 +18,11 @@ Demonstrate session switching and automatic per-pane Neovim recovery in an isola
 4. As a developer, I want terminal input ready immediately where supported, so that I can type without changing modes first.
 5. As a developer, I want Catppuccin Macchiato styling where supported, so that the new environment retains a familiar appearance.
 6. As a developer, I want minor cosmetic differences to be acceptable, so that appearance does not block a functional migration.
-7. As a developer, I want to retain Worktrunk, so that my existing worktree commands continue to work.
+7. As a developer, I want Worktrunk removed and its role taken over by TUIOS's native worktree handling, so that worktrees and sessions come from one tool.
 8. As a developer, I want my sibling worktree directory convention preserved, so that worktrees remain where I expect them.
-9. As a developer, I want upstream setup for new branches preserved, so that my branches keep their current tracking behavior.
-10. As a developer, I want the current fetch and upstream rebase on switch preserved, so that migration does not change my synchronization workflow.
-11. As a developer, I want my Worktrunk switch, list, merge, and step workflows retained, so that I can manage worktrees as before.
+9. As a developer, I want new worktree branches created from an explicit base with TUIOS's model, accepting that automatic upstream setup is gone.
+10. As a developer, I accept that the automatic fetch and upstream rebase on switch is dropped in favor of TUIOS's model (it never fetches), so that I run synchronization myself when wanted.
+11. As a developer, I want switch, list, merge, and removal workflows available through TUIOS-native commands (`worktree new`, session switching, `worktree ls` with the MERGED column, `ship`/`fan keep --merge`, `worktree rm`), so that I can manage worktrees as before; any workflow without a credible equivalent is surfaced for my decision.
 12. As a developer, I want a branch switch to create or select its multiplexer session, so that moving between branches is seamless.
 13. As a developer, I want sessions distinguished by repository as well as branch, so that identical branch names in different repositories do not collide.
 14. As a developer, I want distinct repository and branch identities not to collapse through name sanitization, so that I never land in the wrong worktree.
@@ -48,7 +48,7 @@ Demonstrate session switching and automatic per-pane Neovim recovery in an isola
 ## Implementation Decisions
 
 - TUIOS replaces Zellij as the default multiplexer only after the required isolated validation succeeds. Retire Zellij-specific configuration, integration, package declaration, and active documentation references as part of the completed migration. Preserve historical ADRs as historical records; amend or supersede decisions only if necessary.
-- Retain Worktrunk, its shell integration, sibling worktree convention, upstream setup, and existing post-switch fetch and rebase command unchanged. Adapt only the multiplexer-specific integration. Evaluating Worktrunk removal is a separate decision requiring credible coverage of its existing features; do not build a custom replacement by default.
+- Remove Worktrunk: adopt TUIOS's native worktree handling (`tuios worktree new/ls/rm/diff`, `[worktree] path` and `[worktree] setup` hooks, rail grouping, MERGED column, fan-out) as the replacement. Preserve the sibling worktree convention via the `[worktree] path` template. Drop the post-switch fetch and upstream rebase (TUIOS never fetches). Name sessions with a collision-resistant repo+branch encoding via `--name`; TUIOS's derived `<repo>-<branch>` naming is lossy (`/` becomes `-`). Surface any Worktrunk workflow without a credible TUIOS equivalent for a user decision rather than silently accepting a gap.
 - Identify a branch multiplexer session by repository identity and branch identity. The mapping must avoid collisions, including same-named repositories and lossy branch-name sanitization; the exact encoding is an implementation choice.
 - Create the OpenCode-over-lazygit-and-shell layout only for a newly created branch session. The current layout, rather than stale descriptive documentation, is the source of truth. Reuse an existing session as-is, without restarting programs or rearranging panes.
 - Target the correct attached client when switching from Worktrunk, including the multi-client case. A create-or-reuse switch is a candidate, not a proven integration: prototype client targeting, permissions, creation detection, layout initialization, and error handling before relying on it.
@@ -72,7 +72,6 @@ Demonstrate session switching and automatic per-pane Neovim recovery in an isola
 ## Out of Scope
 
 - Implementing this migration as part of writing this spec.
-- Removing Worktrunk or replacing its full feature set.
 - Changing the existing automatic fetch and rebase behavior.
 - Guaranteeing recovery of unsaved Neovim buffer contents or arbitrary running processes.
 - Automatically resuming OpenCode conversations without confirmation.
@@ -81,4 +80,8 @@ Demonstrate session switching and automatic per-pane Neovim recovery in an isola
 
 ## Further Notes
 
-TUIOS restores pane layout and working directories but does not natively restart arbitrary programs. Its session-switching and pane recovery primitives make the proposed design plausible, not yet proven. Validate against the installed version and consult the user if either critical flow or another material requirement fails. Relevant upstream references: [session recovery](https://tuios.dev/docs/sessions#session-resurrection), [daemon-mode CLI](https://tuios.dev/docs/cli-reference/daemon-mode), and [agent recovery](https://tuios.dev/docs/agent-inbox#resuming-after-a-restart).
+TUIOS restores pane layout and working directories but does not natively restart arbitrary programs. Its session-switching and pane recovery primitives make the proposed design plausible, not yet proven. Validate against the installed version and consult the user if either critical flow or another material requirement fails. Relevant upstream references: [session recovery](https://tuios.dev/docs/sessions#session-resurrection), [daemon-mode CLI](https://tuios.dev/docs/cli-reference/daemon-mode), [agent recovery](https://tuios.dev/docs/agent-inbox#resuming-after-a-restart), and [worktrees](https://tuios.dev/docs/worktrees).
+
+## Amendments
+
+- 2026-11-25 (user decision): **Remove Worktrunk entirely and adopt TUIOS's native worktree handling wholesale** (`worktree new/ls/rm/diff`, `[worktree] path`/`setup`, rail grouping, MERGED column, fan-out). This supersedes every retain-Worktrunk statement above. New worktrees keep the sibling convention via the `[worktree] path` template; the post-switch fetch and upstream rebase is dropped (TUIOS never fetches); collision-resistant session naming via `--name` remains mandatory. TUIOS's derived session name is lossy and must not be relied on. Any former Worktrunk workflow without a credible TUIOS-native equivalent must be surfaced for a user decision, not silently dropped.
