@@ -15,6 +15,10 @@ Restore each previously running Neovim instance automatically to its original re
 - [ ] Explain recovery limits, including unsaved edits, and run targeted ad hoc checks.
 - [ ] Stop for user review on material gaps; retain Zellij until final validation.
 
+## Comments
+
+- 2026-11-25 (user decision): include `Tim4c/tuios-nvim-navigator` in `.config/nvim` (new spec file under `lua/nvim/plugins/`) and set `[appearance] nvim_navigation = true` in the TUIOS config, so Alt+arrows move through Neovim splits first, then TUIOS panes. Details and lazy snippet: /private/var/folders/9m/gz359d257bzc6w13j1frt4q80000gn/T/opencode/tuios-migration-notes/neovim-nav-notes.md
+
 ## Blocked by
 
 - [01: Prove safe Worktrunk session switching](01-prove-session-switching.md)

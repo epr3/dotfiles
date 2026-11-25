@@ -14,6 +14,10 @@ After required isolated validation, make TUIOS the terminal emulator's default m
 - [ ] Update active documentation, glossary and package ownership information; preserve historical ADRs as historical records unless amendment or supersession is necessary.
 - [ ] Run targeted ad hoc configuration and syntax checks, report skipped or blocked checks, and do not run bootstrap or change home links without separate permission.
 
+## Comments
+
+- 2026-11-25 (user decision): familiar-key validation must cover Alt+arrows moving through Neovim splits then TUIOS panes (tuios-nvim-navigator + `nvim_navigation = true`; see /private/var/folders/9m/gz359d257bzc6w13j1frt4q80000gn/T/opencode/tuios-migration-notes/neovim-nav-notes.md). Also decide at retirement whether the Ghostty alt+arrow CSI remaps and the Zellij Kitty-protocol workaround (both Zellij-specific) stay or go; look-sync.nvim is optional/cosmetic.
+
 ## Blocked by
 
 - [03: Add branch-oriented TUIOS sessions](03-branch-sessions.md)
