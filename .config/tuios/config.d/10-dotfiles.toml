@@ -1,0 +1,35 @@
+# TUIOS settings managed by this dotfiles repository.
+#
+# Dotbot links this file to ~/.config/tuios/config.d/10-dotfiles.toml. Both
+# ~/.config/tuios and its config.d stay real directories: TUIOS writes its own
+# config.toml there and reads config.d next to it, which is the documented
+# dotfiles coexistence layout (https://tuios.dev/docs/config-files, "Example: a
+# dotfiles layout"). Do not link the whole directory, or TUIOS's writes would
+# land in this checkout.
+#
+# Merge order is included files, then config.d, then config.toml. A key set in
+# TUIOS's config.toml therefore wins over this file, which is where a local
+# override belongs; `tuios config origin <key>` names the file in effect. A
+# `tuios set-config` change to a key set here is written back to this linked
+# file (the dotfiles checkout), so change shared settings in the repository
+# instead of in the app.
+#
+# A running daemon hot-reloads saves. A config written by a pane waits for the
+# next `tuios config apply` (or a daemon restart); run it after changing this
+# file if the running daemon does not pick the change up.
+
+[worktree]
+# Keep Worktrunk's sibling convention: a worktree beside its repository, named
+# by the branch as TUIOS's slug sanitizer spells it. TUIOS never fetches or
+# rebases; synchronization is manual (spec amendment, 2026-11-25).
+path = "{{ repo_path }}/../{{ branch | sanitize }}"
+
+[appearance]
+# Let the Neovim navigator plugin hand terminal focus keys back to TUIOS
+# (ticket 02 / the nvim navigator decision).
+nvim_navigation = true
+
+[daemon]
+# A restored pane offers an agent conversation as a Resume row, never as an
+# automatic resume (spec user story 27).
+resume_agents = "ask"
