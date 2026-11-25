@@ -17,6 +17,7 @@ Restore each previously running Neovim instance automatically to its original re
 
 ## Comments
 
+- 2026-11-26 (scope split): `.config/tuios` is owned by ticket 03 (which will set `nvim_navigation = true` and an explicit `daemon.resume_agents = "ask"`); this ticket wires and verifies the Neovim and shell side only.
 - 2026-11-25 (user decision): include `Tim4c/tuios-nvim-navigator` in `.config/nvim` (new spec file under `lua/nvim/plugins/`) and set `[appearance] nvim_navigation = true` in the TUIOS config, so Alt+arrows move through Neovim splits first, then TUIOS panes. Details and lazy snippet: /private/var/folders/9m/gz359d257bzc6w13j1frt4q80000gn/T/opencode/tuios-migration-notes/neovim-nav-notes.md
 
 ## Blocked by

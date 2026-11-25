@@ -15,6 +15,12 @@ Replace the Worktrunk multiplexer integration with TUIOS's native worktree handl
 - [ ] Map Worktrunk's switch, list, merge, and step workflows to TUIOS-native equivalents (`worktree new`, session switching, `worktree ls` + MERGED, `ship` / `fan keep --merge`, `worktree rm`); record any workflow without a credible equivalent for user review.
 - [ ] Run proportionate ad hoc checks and stop for user review on material gaps; retain Zellij and Worktrunk until final validation.
 
+## Comments
+
+- 2026-11-26 (user decisions, from ticket 01 findings): (1) **Wrapper-only creation** — the 3-pane layout is applied by the wrapper right after `worktree new`; sessions created via the rail/dialog or a bare `worktree new` get a plain single-shell window (accepted). (2) **Accept the lossy slug** in `[worktree] path` — no sibling pre-check; loud failures for collision-prone names are acceptable. (3) **Accept the same-session multi-client switch heuristic** — do not enable `single_client`.
+- Reuse the validated prototypes on this branch: `.scratch/tuios-migration/prototypes/01-session-name.sh` (identity encoding), `01-worktree-switch.sh`, `01-layout.sh`; evidence in `findings/01-session-switching.md`.
+- **Scope split**: this ticket owns `.config/tuios` (including `[appearance] nvim_navigation = true` and an explicit `daemon.resume_agents = "ask"`); ticket 04 must not edit it.
+
 ## Blocked by
 
 - [01: Prove safe Worktrunk session switching](01-prove-session-switching.md)
