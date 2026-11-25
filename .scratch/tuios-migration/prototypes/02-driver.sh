@@ -182,6 +182,16 @@ PRE_A_PID=$(window_field "$A" pid)
 echo
 echo "--- B. daemon kill + resurrection: identity, cwd, automatic reopen ---"
 tuios kill-server >/dev/null 2>&1
+# nvim's exit work may finish just after kill-server returns: allow a moment.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  [ -s "$(registration "$A")" ] && [ -s "$(registration "$B")" ] && break
+  sleep 0.2
+done
+if [ ! -s "$(registration "$A")" ] || [ ! -s "$(registration "$B")" ]; then
+  echo "DIAGNOSTIC: registration missing right after kill"
+  ls -la "$STATE/nvim/tuios-sessions/" 2>&1 || true
+  tail -12 "$TUIOS_PROTO_LOG" 2>/dev/null || true
+fi
 assert_file "registration survives daemon shutdown (A)" "$(registration "$A")"
 assert_file "registration survives daemon shutdown (B)" "$(registration "$B")"
 

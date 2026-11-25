@@ -20,7 +20,7 @@ local function log(line)
   if not path then
     return
   end
-  vim.fn.writefile({ line }, path, 'a')
+  vim.fn.writefile({ ('%.3f %s'):format(vim.uv.hrtime() / 1e9, line) }, path, 'a')
 end
 
 local function write_atomic(path, lines)
@@ -57,13 +57,16 @@ function M.setup(opts)
   local enabled = false
 
   local function save()
+    log('save-start pane=' .. pane)
     local temp = session_file .. '.tmp'
     local ok, err = pcall(vim.cmd, 'mksession! ' .. vim.fn.fnameescape(temp))
     if not ok then
       vim.notify('Cannot save TUIOS Neovim session: ' .. tostring(err), vim.log.levels.ERROR)
       return false
     end
-    if vim.fn.rename(temp, session_file) ~= 0 then
+    local renamed = vim.fn.rename(temp, session_file)
+    log('save-end pane=' .. pane .. ' rename=' .. tostring(renamed))
+    if renamed ~= 0 then
       vim.fn.delete(temp)
       vim.notify('Cannot publish TUIOS Neovim session: ' .. session_file, vim.log.levels.ERROR)
       return false
@@ -72,6 +75,7 @@ function M.setup(opts)
   end
 
   local function register()
+    log('register-start pane=' .. pane)
     local argv = { vim.v.progpath }
     -- Prototype-only: the experiment uses an isolated init file. Production
     -- recovery relies on the user's normal init and needs no extra flag.
@@ -90,9 +94,11 @@ function M.setup(opts)
       updated = vim.fn.localtime(),
     }
     if not write_atomic(registration_file, { vim.json.encode(payload) }) then
+      log('register-failed pane=' .. pane)
       vim.notify('Cannot register TUIOS Neovim recovery: ' .. registration_file, vim.log.levels.ERROR)
       return false
     end
+    log('register-end pane=' .. pane)
     return true
   end
 
@@ -135,6 +141,7 @@ function M.setup(opts)
       end
       if quit_requested then
         -- A normal editor exit should not resurrect an editor that was closed.
+        log('delete-registration pane=' .. pane)
         vim.fn.delete(registration_file)
         vim.fn.delete(session_file)
       else

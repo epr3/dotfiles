@@ -8,8 +8,8 @@ Neovim 0.12.6, jq + zsh 5.9. Isolated daemon `nvimproto02`.
 `.config/nvim`, the default multiplexer, home links or Zellij; production
 integration is ticket 04.
 
-**Result:** 55/55 automated driver checks passed, plus one supplementary
-SIGKILL crash test. Recovery behaves as the spec proposed, with one design
+**Result:** 55/55 automated driver checks passed, twice consecutively after
+the final change, plus one supplementary SIGKILL crash test. Recovery behaves as the spec proposed, with one design
 correction discovered during the work: **`v:dying` is not a usable
 "editor was killed" signal in TUIOS; `QuitPre` is.**
 
@@ -165,6 +165,12 @@ PASS  pane B working directory is restored (.../work/b)
 PASS  restored pane A guard chose exec (1 == 1)
 PASS  restored pane B guard chose exec (1 == 1)
 ```
+
+One full run observed the registration transiently absent at the instant
+`kill-server` returned, while the following restore still found it and recovered
+(`action=exec`). Nvim's exit work can finish just after the daemon stops, so the
+driver now allows a short grace period before asserting. This does not affect
+recovery: the guard reads the file only after the daemon is back.
 
 State read back from inside each recovered nvim
 (`[getcwd(), expand('%:p'), tabpagenr('$'), string(winlayout()), buffers]`):
