@@ -82,3 +82,49 @@ esac
 # Make the chosen PATH and Homebrew's zsh visible to child processes.
 export PATH SHELL="$HOMEBREW_PREFIX/bin/zsh"
 unset -f path_append
+
+# =====================================================================
+# TUIOS pane recovery
+# =====================================================================
+
+# Reopen the Neovim session saved for this pane after a TUIOS daemon restart.
+# TUIOS restores layout and working directories but starts a fresh shell in
+# every pane; only a restored pane carries TUIOS_RESTORED=1. The registration
+# is written by .config/nvim/lua/nvim/tuios-session.lua as fixed-order plain
+# text, so no JSON reader is needed at every shell startup, and it names this
+# exact window id, so an ordinary shell never launches an editor and a stale
+# file can never match another pane. Any malformed or mismatched state leaves
+# the shell untouched.
+function _tuios_restore_nvim() {
+  [[ "${TUIOS_ENV:-}" == 1 ]] || return 0
+  typeset -r _pane="${TUIOS_PANE_ID:-${TUIOS_WINDOW_ID:-}}"
+  [[ -n "$_pane" ]] || return 0
+
+  # One shot: unset TUIOS_RESTORED before anything else so a nested shell in
+  # the same pane cannot recover twice.
+  typeset -r _restored="${TUIOS_RESTORED:-}"
+  unset TUIOS_RESTORED
+  [[ "$_restored" == 1 ]] || return 0
+
+  typeset -r _registration="${XDG_STATE_HOME:-$HOME/.local/state}/nvim/tuios-sessions/$_pane.reg"
+  [[ -r "$_registration" ]] || return 0
+
+  typeset _version _registered_pane _registered_session _session_file _nvim
+  {
+    read -r _version &&
+      read -r _registered_pane &&
+      read -r _registered_session &&
+      read -r _session_file &&
+      read -r _nvim
+  } <"$_registration" || return 0
+
+  [[ "$_version" == 'tuios-nvim-session 1' ]] || return 0
+  [[ "$_registered_pane" == "$_pane" ]] || return 0
+  [[ -z "${TUIOS_SESSION:-}" || "$_registered_session" == "$TUIOS_SESSION" ]] || return 0
+  [[ -s "$_session_file" ]] || return 0
+  [[ -x "$_nvim" ]] || return 0
+
+  exec "$_nvim" -S "$_session_file"
+}
+_tuios_restore_nvim
+unset -f _tuios_restore_nvim

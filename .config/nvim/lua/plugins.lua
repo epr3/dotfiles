@@ -54,6 +54,7 @@ pack.use 'kylechui/nvim-surround'
 pack.use 'wintermute-cell/gitignore.nvim'
 pack.use 'stevearc/oil.nvim'
 pack.use 'davidmh/mdx.nvim'
+pack.use 'Tim4c/tuios-nvim-navigator'
 
 -- ---------------------------------------------------------------------------
 -- Ensure plugins are installed
@@ -86,5 +87,6 @@ require 'nvim.plugins.lualine'
 require 'nvim.plugins.surround'
 require 'nvim.plugins.gitignore'
 require 'nvim.plugins.oil'
+require 'nvim.plugins.tuios-navigator'
 
 -- vim: ts=2 sts=2 sw=2 et
