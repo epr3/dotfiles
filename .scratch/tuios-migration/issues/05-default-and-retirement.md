@@ -1,6 +1,6 @@
 # 05: Make TUIOS the default and retire Zellij
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -8,11 +8,11 @@ After required isolated validation, make TUIOS the terminal emulator's default m
 
 ## Acceptance criteria
 
-- [ ] Validate the complete Worktrunk-to-TUIOS workflow, recovery, correct client targeting, and session reuse in an isolated daemon without intentionally altering existing sessions.
-- [ ] Validate terminal-input startup, supported Catppuccin Macchiato styling and familiar key workflows; consult the user before removal if a material gap remains.
-- [ ] Only after required validation succeeds, switch the terminal emulator default; retire Zellij-specific configuration, integration and package declaration; and remove Worktrunk entirely (`.config/worktrunk`, the `.zshrc` integration line, its package declaration, active documentation references) per the 2026-11-25 user decision.
-- [ ] Update active documentation, glossary and package ownership information; preserve historical ADRs as historical records unless amendment or supersession is necessary.
-- [ ] Run targeted ad hoc configuration and syntax checks, report skipped or blocked checks, and do not run bootstrap or change home links without separate permission.
+- [x] Validate the complete Worktrunk-to-TUIOS workflow, recovery, correct client targeting, and session reuse in an isolated daemon without intentionally altering existing sessions.
+- [x] Validate terminal-input startup, supported Catppuccin Macchiato styling and familiar key workflows; consult the user before removal if a material gap remains.
+- [x] Only after required validation succeeds, switch the terminal emulator default; retire Zellij-specific configuration, integration and package declaration; and remove Worktrunk entirely (`.config/worktrunk`, the `.zshrc` integration line, its package declaration, active documentation references) per the 2026-11-25 user decision.
+- [x] Update active documentation, glossary and package ownership information; preserve historical ADRs as historical records unless amendment or supersession is necessary.
+- [x] Run targeted ad hoc configuration and syntax checks, report skipped or blocked checks, and do not run bootstrap or change home links without separate permission.
 
 ## Comments
 
@@ -26,3 +26,5 @@ After required isolated validation, make TUIOS the terminal emulator's default m
 
 - [03: Add branch-oriented TUIOS sessions](03-branch-sessions.md)
 - [04: Restore editing and agent context in TUIOS](04-restore-editing-context.md)
+
+- 2026-11-26 (implementation summary): validated the production wiring in an isolated daemon (ticket 03 suite 84 pass/0 fail/2 skip; ticket 04 driver 74 pass/0 fail) before any default change; added terminal-input startup, Catppuccin Macchiato and the built-in Zellij keybinding preset to the managed fragment; switched Ghostty to launch TUIOS and kept the Alt+arrow CSI remaps (TUIOS terminal-mode pane focus and the Neovim navigator both need the real keys; `macos-option-as-alt` unchanged); retired Zellij and Worktrunk config, package entries, the Zellij Neovim module, the Worktrunk shell init, and active docs; added a dated ADR; recorded the combined `05-validate.sh` pass in findings/05-default-and-retirement.md. Authorized machine steps: `./install --only link` and `brew uninstall zellij worktrunk` were run after the commits. No bootstrap, no push, and the real Neovim config was not started (the navigator lock entry lands on the next normal `nvim` start).
