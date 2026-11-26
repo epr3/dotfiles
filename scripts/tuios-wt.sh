@@ -87,15 +87,19 @@ repo_name=$(basename "$repo")
 # identities. Names stay in [A-Za-z0-9._-] and always start with "wt-".
 digest=$(printf '%s\n%s' "$common" "$branch" | git hash-object --stdin | cut -c1-12)
 
-slug() {
-  printf '%s' "$1" | LC_ALL=C tr -c 'A-Za-z0-9._-' '-' |
-    tr -s '-' | sed -e 's/^-*//' -e 's/-*$//'
+# The only place hyphens are stripped: one sanitized field, or the label they
+# are joined into, always trims at both ends.
+trim_dashes() {
+  printf '%s' "$1" | sed -e 's/^-*//' -e 's/-*$//'
 }
 
-label=$(slug "$repo_name")-$(slug "$branch")
-label=$(printf '%s' "$label" | sed -e 's/^-*//' -e 's/-*$//')
+slug() {
+  trim_dashes "$(printf '%s' "$1" | LC_ALL=C tr -c 'A-Za-z0-9._-' '-' | tr -s '-')"
+}
+
+label=$(trim_dashes "$(slug "$repo_name")-$(slug "$branch")")
 [ -n "$label" ] || label=session
-label=$(printf '%s' "$label" | cut -c1-48 | sed -e 's/-*$//')
+label=$(trim_dashes "$(printf '%s' "$label" | cut -c1-48)")
 name="wt-$label-$digest"
 
 if [ "$print_name" -eq 1 ]; then
@@ -103,12 +107,12 @@ if [ "$print_name" -eq 1 ]; then
   exit 0
 fi
 
-# A name line in `tuios ls --json` needs no unescaping because encoded names
-# contain no JSON-special characters; grep -F compares the whole name.
+# TUIOS emits JSON and jq is a declared Brewfile dependency, so the wrapper
+# reads it with jq instead of hand-parsing lines. A failed query means "no
+# session", exactly as before.
 session_exists() {
-  { "$tuios" ls --json 2>/dev/null || true; } |
-    sed -n 's/^[[:space:]]*"name": "\([^"]*\)",*$/\1/p' |
-    grep -Fxq -- "$1"
+  "$tuios" ls --json 2>/dev/null |
+    jq -e --arg name "$1" 'any(.[]; .name == $name)' >/dev/null 2>&1
 }
 
 # Path of the worktree that has the branch checked out, if git has one.
@@ -119,24 +123,20 @@ worktree_path() {
 }
 
 # Name of a session TUIOS already hosts in that directory, whatever started it,
-# so a hand-made session is reused instead of duplicated.
+# so a hand-made session is reused instead of duplicated. NUL separates the
+# fields so a path with spaces or tabs survives intact.
 session_for_worktree() {
   local want raw path sess
   want=$(cd "$1" && pwd -P)
-  { "$tuios" worktree ls --json 2>/dev/null || true; } | awk '
-    /"session": "/ { s = $0; sub(/^.*"session": "/, "", s); sub(/".*$/, "", s) }
-    /"path": "/ {
-      p = $0; sub(/^.*"path": "/, "", p); sub(/".*$/, "", p)
-      if (s != "" && p != "") print s "\t" p
-    }' |
-    while IFS="$(printf '\t')" read -r sess path; do
-      [ -n "$path" ] || continue
+  { "$tuios" worktree ls --json 2>/dev/null || true; } |
+    jq -j '.[] | select(.session and .path) | .session, "\u0000", .path, "\u0000"' |
+    while IFS= read -r -d '' sess && IFS= read -r -d '' path; do
       raw=$(cd "$path" 2>/dev/null && pwd -P) || continue
       if [ "$raw" = "$want" ]; then
         printf '%s\n' "$sess"
         break
       fi
-    done
+    done || true
 }
 
 # The established layout proportions, measured on a fresh 80x24 session:
@@ -160,18 +160,21 @@ apply_layout() {
     --name lazygit --no-focus -- $lazygit_cmd
 }
 
-show() {
+# Select the caller's client when running inside a pane, or print the attach
+# command outside TUIOS.
+switch_or_attach() {
+  local session=$1
   if [ -n "${TUIOS_ENV:-}" ]; then
     # Inside a pane TUIOS targets this pane's client, so other terminals are
     # not redirected. Outside, a switch would have to guess; print instead.
-    "$tuios" switch-session "$name"
+    "$tuios" switch-session "$session"
   else
-    printf 'session %s is ready; attach with: tuios attach %s\n' "$name" "$name"
+    printf 'session %s is ready; attach with: tuios attach %s\n' "$session" "$session"
   fi
 }
 
 if session_exists "$name"; then
-  show
+  switch_or_attach "$name"
   exit 0
 fi
 
@@ -179,8 +182,7 @@ path=$(worktree_path "$branch")
 if [ -n "$path" ]; then
   session=$(session_for_worktree "$path")
   if [ -n "$session" ]; then
-    name=$session
-    show
+    switch_or_attach "$session"
     exit 0
   fi
 fi
@@ -203,4 +205,4 @@ else
 fi
 
 apply_layout "$name" "$path"
-show
+switch_or_attach "$name"
