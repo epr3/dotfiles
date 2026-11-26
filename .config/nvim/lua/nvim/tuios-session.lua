@@ -3,8 +3,8 @@
 -- TUIOS restores pane layout and working directories but starts a fresh shell
 -- in every pane. Recovery is therefore split in two: this module saves an
 -- editor session keyed by the TUIOS window id and registers it, and the
--- .zshenv guard reopens the editor only in a restored pane whose registration
--- names that exact pane.
+-- .zshenv `_tuios_restore_nvim` guard reopens the editor only in a restored
+-- pane whose registration names that exact pane.
 --
 -- The window id ($TUIOS_PANE_ID) is the stable identity. TUIOS resurrection
 -- keeps the saved window id and allocates a new PTY, so the PTY cannot be the
@@ -29,19 +29,24 @@ function M.enabled()
   return env 'TUIOS_ENV' == '1' and pane_id() ~= nil
 end
 
-local function write_atomic(path, lines)
-  local temp = path .. '.tmp'
-  if vim.fn.writefile(lines, temp) ~= 0 then
-    return false
-  end
-  -- Session files and registration contain paths and an argv, no secrets;
-  -- keep them private to the user anyway.
+--- Publish a fully written temp file at its final path.
+--- Session files and registration contain paths and an argv, no secrets; keep
+--- them private to the user anyway. A failed rename removes the orphan.
+local function publish(temp, path)
   vim.fn.setfperm(temp, 'rw-------')
   if vim.fn.rename(temp, path) ~= 0 then
     vim.fn.delete(temp)
     return false
   end
   return true
+end
+
+local function write_atomic(path, lines)
+  local temp = path .. '.tmp'
+  if vim.fn.writefile(lines, temp) ~= 0 then
+    return false
+  end
+  return publish(temp, path)
 end
 
 function M.setup()
@@ -72,9 +77,7 @@ function M.setup()
       vim.notify('Cannot save TUIOS Neovim session: ' .. tostring(err), vim.log.levels.ERROR)
       return false
     end
-    vim.fn.setfperm(temp, 'rw-------')
-    if vim.fn.rename(temp, session_file) ~= 0 then
-      vim.fn.delete(temp)
+    if not publish(temp, session_file) then
       vim.notify('Cannot publish TUIOS Neovim session: ' .. session_file, vim.log.levels.ERROR)
       return false
     end
