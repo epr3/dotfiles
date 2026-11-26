@@ -90,11 +90,11 @@ unset -f path_append
 # Reopen the Neovim session saved for this pane after a TUIOS daemon restart.
 # TUIOS restores layout and working directories but starts a fresh shell in
 # every pane; only a restored pane carries TUIOS_RESTORED=1. The registration
-# is written by .config/nvim/lua/nvim/tuios-session.lua as fixed-order plain
-# text, so no JSON reader is needed at every shell startup, and it names this
-# exact window id, so an ordinary shell never launches an editor and a stale
-# file can never match another pane. Any malformed or mismatched state leaves
-# the shell untouched.
+# is written by .config/nvim/lua/nvim/tuios-session.lua (its `register`
+# function) as fixed-order plain text, so no JSON reader is needed at every
+# shell startup, and it names this exact window id, so an ordinary shell
+# never launches an editor and a stale file can never match another pane. Any
+# malformed or mismatched state leaves the shell untouched.
 function _tuios_restore_nvim() {
   [[ "${TUIOS_ENV:-}" == 1 ]] || return 0
   typeset -r _pane="${TUIOS_PANE_ID:-${TUIOS_WINDOW_ID:-}}"
