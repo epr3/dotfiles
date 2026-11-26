@@ -4,9 +4,8 @@
 #   tuios-wt <branch> [base]
 #   tuios-wt --print-name <branch>
 #
-# This is the user-facing replacement for Worktrunk's `wt switch` plus its
-# Zellij post-switch tab layout. It runs from a checkout of the repository
-# (the main worktree or any linked worktree) and:
+# This is the branch-session entry point. It runs from a checkout of the
+# repository (the main worktree or any linked worktree) and:
 #
 #   1. names the session with the collision-resistant repository-and-branch
 #      encoding below, never TUIOS's lossy `<repo>-<branch>` default;
@@ -17,12 +16,13 @@
 #      has none, or hosts a session in the existing worktree when its session
 #      is gone;
 #   4. builds the familiar three-pane layout (OpenCode on top, lazygit and a
-#      shell below at the Zellij proportions) only for a session it created;
+#      shell below at the established proportions) only for a session it
+#      created;
 #   5. switches the caller's client when the command runs inside a TUIOS
 #      pane, and otherwise prints how to attach.
 #
-# Worktrunk's automatic fetch and upstream rebase are deliberately absent:
-# TUIOS never fetches (spec amendment, 2026-11-25). Sync manually when wanted.
+# Automatic fetch and upstream rebase are deliberately absent: TUIOS never
+# fetches (spec amendment, 2026-11-25). Sync manually when wanted.
 #
 # The layout commands come from the validated prototype in
 # .scratch/tuios-migration/prototypes/01-layout.sh. TUIOS_WORKTREE_OPENCODE_CMD
@@ -139,7 +139,7 @@ session_for_worktree() {
     done
 }
 
-# The Zellij layout's proportions, measured on a fresh 80x24 session:
+# The established layout proportions, measured on a fresh 80x24 session:
 # OpenCode 50% of the height on top; below it lazygit at 70% of the width and
 # the shell on the right. "up" puts OpenCode above the lone shell window;
 # "left --ratio 70 -w shell" puts lazygit beside it; --no-focus leaves

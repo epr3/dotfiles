@@ -6,7 +6,7 @@
 #
 # Sections: Zinit (plugins & snippets) — Completion — Keybindings — History —
 # Aliases — Integrations. Keep integration order stable when editing:
-# fzf → mise → zoxide → oh-my-posh → worktrunk.
+# fzf → mise → zoxide → oh-my-posh.
 
 # =====================================================================
 # Zinit — plugin manager, plugins, snippets, completions
@@ -114,7 +114,7 @@ alias llt="eza -1 --icons --tree --git-ignore"
 # Optional integrations initialize only when their command is available, so a
 # missing tool is skipped instead of erroring command-not-found at startup.
 # Keep the relative order stable when editing:
-# fzf → mise → zoxide → oh-my-posh → worktrunk.
+# fzf → mise → zoxide → oh-my-posh.
 
 if command -v fzf >/dev/null 2>&1; then
   eval "$(fzf --zsh)"
@@ -139,5 +139,3 @@ fi
 if [ "$TERM_PROGRAM" != "Apple_Terminal" ] && command -v oh-my-posh >/dev/null 2>&1; then
   eval "$(oh-my-posh init zsh --config $HOME/.config/ohmyposh/base.toml)"
 fi
-
-if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
