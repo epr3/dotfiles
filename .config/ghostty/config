@@ -1,4 +1,4 @@
-# Ghostty config — Zellij launch.
+# Ghostty config — TUIOS launch.
 
 # Font
 font-family = "Inconsolata Nerd Font"
@@ -13,13 +13,14 @@ macos-titlebar-style = transparent
 
 # Keyboard
 macos-option-as-alt = left
-# Ghostty otherwise turns these into Alt+b / Alt+f for shell word navigation;
-# Alt+f toggles Zellij floating panes. Send the legacy Alt-arrow sequences
-# Zellij is configured to consume instead.
+# Ghostty otherwise turns these into Alt+b / Alt+f for shell word navigation.
+# Send the legacy Alt-arrow sequences instead: TUIOS focuses panes with
+# Alt+arrows in terminal mode, and Neovim's TUIOS navigator plugin maps
+# <A-Left>/<A-Right> to move through splits, so both need the real keys.
 keybind = alt+arrow_left=csi:1;3D
 keybind = alt+arrow_right=csi:1;3C
 
 window-padding-balance = true
 
-# Start Zellij with .zshenv exports.
-command = /bin/zsh -c 'exec /opt/homebrew/bin/zellij'
+# Start TUIOS with .zshenv exports.
+command = /bin/zsh -c 'exec /opt/homebrew/bin/tuios'

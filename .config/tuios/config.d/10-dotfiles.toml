@@ -19,15 +19,29 @@
 # file if the running daemon does not pick the change up.
 
 [worktree]
-# Keep Worktrunk's sibling convention: a worktree beside its repository, named
-# by the branch as TUIOS's slug sanitizer spells it. TUIOS never fetches or
-# rebases; synchronization is manual (spec amendment, 2026-11-25).
+# Keep the sibling convention: a worktree beside its repository, named by the
+# branch as TUIOS's slug sanitizer spells it. TUIOS never fetches or rebases;
+# synchronization is manual (spec amendment, 2026-11-25).
 path = "{{ repo_path }}/../{{ branch | sanitize }}"
+
+[startup]
+# Start focused in terminal mode so a new or attached session is ready for
+# typing, like a freshly attached multiplexer session (spec user story 4).
+start_in_terminal_mode = true
 
 [appearance]
 # Let the Neovim navigator plugin hand terminal focus keys back to TUIOS
 # (ticket 02 / the nvim navigator decision).
 nvim_navigation = true
+# Built-in Catppuccin Macchiato, matching Ghostty and Neovim (spec user
+# story 5). Ids use underscores.
+theme = "catppuccin_macchiato"
+
+[keybindings]
+# The built-in Zellij unlock-first preset: Ctrl+g is the leader, then p / t /
+# s / o open pane, tab, scroll and session modes. It enables lock mode, so
+# keys go to the pane until Ctrl+g (spec user story 2).
+preset = "zellij"
 
 [daemon]
 # A restored pane offers an agent conversation as a Resume row, never as an
