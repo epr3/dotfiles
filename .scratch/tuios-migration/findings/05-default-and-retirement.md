@@ -162,6 +162,28 @@ run is the record.
 | `nvim --headless -u NONE` load of `init.lua` and `tuios-session.lua` | pass |
 | `git grep` for zellij/worktrunk outside historical ADRs and `.scratch` | clean (preset name only) |
 
+## Authorized machine steps (after the commits)
+
+1. `./install --only link` (from this worktree) ran after all commits. It
+   initialised the `dotbot` submodule, relinked the managed `.config`
+   directories and `.zshenv`/`.zshrc`/`.ignore`, created
+   `~/.config/tuios/config.d/10-dotfiles.toml` and `~/.local/bin/tuios-wt`,
+   and left the existing `.config/tuios/config.toml` (5915 bytes, only
+   `[startup] tiled/daemon`, no conflicting keys) in place. The old
+   `~/.config/zellij` and `~/.config/worktrunk` symlinks still point at the
+   main checkout, whose files exist until this branch is integrated; Dotbot's
+   clean step does not remove a non-broken link. **Follow-up:** re-run
+   `./install --only link` from the integrated checkout after the merge so the
+   links target the durable checkout rather than this worktree.
+2. `brew uninstall zellij worktrunk` removed zellij 0.46.0 and worktrunk 0.82.0
+   (exit 0); `command -v zellij` and `command -v wt` no longer resolve.
+
+Before the uninstall, a running zellij session was detected:
+`/usr/bin/login … /bin/zsh -c 'exec /opt/homebrew/bin/zellij'` (pid 598) and
+`/opt/homebrew/bin/zellij` (pid 614). The running process was left alone and
+survived the uninstall (its binary is unlinked); singletons/new windows use the
+new Ghostty default only after Ghostty reloads or restarts.
+
 ## Skipped or not verified
 
 - No real Ghostty UI observation (human step: restart Ghostty and confirm the
