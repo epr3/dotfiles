@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal dotfiles — Shell, Zellij, Neovim (standalone and the VS Code Neovim profile), pi (coding agent), and macOS dev tools.
+Personal dotfiles — Shell, TUIOS, Neovim (standalone and the VS Code Neovim profile), pi (coding agent), and macOS dev tools.
 
 Managed with [Dotbot](https://github.com/anishathalye/dotbot).
 
@@ -20,7 +20,7 @@ git submodule update --init dotbot
 
 | Directory | What |
 |---|---|
-| `.config/` | Dotfile-managed tool config: worktrunk, gh-dash, oh-my-posh, lazygit, nvim (standalone + VS Code Neovim profile), zellij, ghostty, btop, Superfile, OpenCode, mise |
+| `.config/` | Dotfile-managed tool config: tuios, gh-dash, oh-my-posh, lazygit, nvim (standalone + VS Code Neovim profile), ghostty, btop, Superfile, OpenCode, mise |
 | `skills/` | Shared agent skills (one neutral source) — linked at `~/.agents/skills`, discovered natively by both Pi and OpenCode |
 | `.pi/` | pi coding agent config, themes, extensions |
 | `scripts/` | Idempotent bootstrap scripts (Homebrew, mise + locked tools, pnpm, CocoaPods, pi-bolt install/activate + pi extensions, git identity) |
@@ -35,26 +35,39 @@ git submodule update --init dotbot
 > untouched either way; `brew uninstall pi-bolt` is optional. Re-activate with
 > `scripts/pi-entrypoint.sh activate`.
 >
-> Note: Zellij worktree tabs still launch the agent with `zsh -c "exec pi"`, so
-> they now start Pi-Bolt too.
->
 > **Terminal migration**: This repository previously managed Alacritty. It now manages Ghostty. The repository changes do not uninstall Alacritty or remove any live home-directory symlinks; those remain until you choose to migrate locally.
 >
 > **File manager migration**: Launch Superfile directly with `spf`. Its curated configuration is linked at `~/.config/superfile/config.toml`; upstream hotkeys remain unchanged. Repository changes do not uninstall Yazi or remove its existing configuration. See [validation results and safe optional cleanup](docs/superfile-migration.md), including conversion of any old whole-directory Superfile symlink. After those checks pass, remove only a verified obsolete repository-managed Yazi config symlink and uninstall Yazi explicitly with `brew uninstall yazi` if desired. Natural case-insensitive sorting (directories first), file sizes where panel width permits, Neovim, previews, and no change-directory-on-quit are configured. Persistent hidden-file visibility is not exposed by Superfile 1.6.0's configuration schema; hidden files can be toggled with its upstream default hotkey.
 
-## Zellij tips
+## TUIOS workflow
 
-Zellij uses the built-in **Catppuccin Macchiato** dark theme and starts in
-normal mode with stock keybindings. The status bar shows Ctrl/Alt shortcuts.
+TUIOS is the default multiplexer: Ghostty launches it with the shared
+`.zshenv` environment, a session starts ready for typing in terminal mode, and
+the built-in **Catppuccin Macchiato** theme matches Ghostty and Neovim. The
+built-in **Zellij keybinding preset** keeps the unlock-first habit: `Ctrl-g`
+is the leader, then `p` opens pane mode, `t` tab mode, `s` scroll mode, and
+`o` session actions. The rail groups sessions by repository.
 
-- `Ctrl-o`, then `w`: open the session manager to create, attach, or resurrect a session.
-- `Ctrl-o`, then `d`: detach without terminating the session.
-- `Ctrl-g`: toggle locked mode to pass application shortcuts through.
+- `tuios-wt <branch> [base]` creates or reuses a branch session. A new branch
+  gets a sibling worktree (`[worktree] path` =
+  `{{ repo_path }}/../{{ branch | sanitize }}`) and the familiar layout:
+  OpenCode on top, lazygit and a shell below. An existing session is selected
+  untouched — no program restarts, no pane rearrangement. Run it inside a TUIOS
+  pane to switch that pane's client; outside TUIOS it prints the
+  `tuios attach` command.
+- `tuios worktree ls` lists worktrees with the MERGED column;
+  `tuios ship merge` lands a branch; `tuios worktree rm` removes the worktree
+  and its session but keeps the branch.
+- `tuios` attaches to the last session, creating one when none exists. TUIOS
+  never fetches or rebases, so synchronize manually when wanted.
 
-Inside Zellij, `wt switch <branch>` opens or reuses a branch tab with Pi above
-lazygit and a shell. Worktrunk loads `.config/zellij/layouts/worktree.kdl`
-directly; no helper scripts are needed. New tabs require `pi` on PATH.
-Reused tabs keep their existing agent process.
+After a daemon restart TUIOS restores the layout, pane working directories and
+scrollback, and starts a fresh shell in every pane. Neovim reopens its saved
+editing session in its original pane automatically (`.config/nvim` plus the
+`.zshenv` guard) — saved buffers, splits and tabs, not unsaved buffer contents.
+OpenCode conversations are offered as a Resume row and resume only when you
+confirm (`resume_agents = "ask"`). `tuios-look-sync.nvim`, which matches the
+Neovim colorscheme to the active TUIOS theme, is optional and not installed.
 
 ## OpenCode scratch files
 

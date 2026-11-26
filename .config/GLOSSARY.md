@@ -7,14 +7,17 @@ Application and developer-tool configuration managed under `.config/`.
 **Authorized commit**: A local agent-created commit authorized by an explicit request to commit or integrate, or by a subagent workflow, made in the repository's commit-message style while preserving unrelated changes and staging; pushing always needs separate approval.
 _Avoid_: autonomous commit, implied approval, confirmed commit.
 
-**Terminal emulator**: Ghostty, the desktop application hosting this repository's terminal multiplexer.
+**Terminal emulator**: Ghostty, the desktop application hosting TUIOS, this repository's terminal multiplexer.
 _Avoid_: multiplexer, session.
 
-**Multiplexer session**: An independently attachable terminal workspace containing windows in tmux or tabs in Zellij, each divided into panes.
+**Multiplexer session**: An independently attachable TUIOS workspace containing windows, each divided into panes, and grouped by repository in the session rail.
 _Avoid_: Ghostty window, shell process.
 
-**Resurrect snapshot**: A machine-local tmux-resurrect manifest of saved sessions, windows, panes, working directories, and commands, distinct from live process state and its accompanying scrollback archive.
-_Avoid_: process checkpoint, live session backup.
+**Session recovery**: TUIOS resurrection after a daemon restart, restoring a session's windows, layout, pane working directories, and scrollback while starting a fresh shell in every pane; saved editing context reopens separately through a **pane recovery registration**.
+_Avoid_: resurrect snapshot, process checkpoint, live session backup.
+
+**Pane recovery registration**: A machine-local plain-text record keyed by the TUIOS window id that names the saved Neovim session for that pane; the `.zshenv` guard reads it only in a restored pane and a normal editor exit clears it.
+_Avoid_: resurrect command, nvim session file.
 
 **Neovim configuration**: The tracked Lua editor setup under `.config/nvim/` used by standalone Neovim and, in constrained form, by VS Code Neovim.
 _Avoid_: nvim setup, editor config.

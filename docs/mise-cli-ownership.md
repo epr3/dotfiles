@@ -7,7 +7,7 @@ This slice (issue 04 of the [Managed tools migration](../.scratch/mise-managed-t
 | Tool group | Owner | Upgrade path |
 | --- | --- | --- |
 | node, python, ruby (+ CocoaPods 1.15.2 gem), go | **mise** (locked, tracked global config + `mise.lock`) | Reviewed bump → `mise lock --global` → diff → `mise install --locked` (see [mise-node-migration.md](mise-node-migration.md#upgrade-workflow)) |
-| fzf, zoxide, eza, ripgrep, btop, superfile, oh-my-posh, worktrunk, lazygit, zellij, neovim (binary) | **Homebrew** (Brewfile) | Deliberate `brew upgrade <tool>`; fresh machines install them via `brew bundle` |
+| fzf, zoxide, eza, ripgrep, btop, superfile, oh-my-posh, lazygit, tuios, neovim (binary) | **Homebrew** (Brewfile) | Deliberate `brew upgrade <tool>`; fresh machines install them via `brew bundle` |
 | bat, fd, yazi, tmux, bun, uv | **Homebrew** (ad-hoc installs — present on this machine, absent from the Brewfile per inventory §1/D3) | Deliberate `brew upgrade <tool>`; a fresh machine gets none of these until they are added to the `Brewfile` or installed explicitly |
 | rtk | **Homebrew** (Brewfile) | `brew upgrade rtk` — it powers Pi's RTK integration (Pi is an excluded agent CLI) and the guarded `scripts/init-rtk-pi.sh` stage |
 | jq | **Homebrew** (Brewfile) | `brew upgrade jq` — the verification dependency of `scripts/install-mise-tools.sh`, so it must stay brew-owned ahead of the mise-tools stage |
@@ -34,16 +34,16 @@ Known Homebrew-owned behavior (recorded in issue 02's comments, unchanged here):
 - `.config/mise/config.toml` — comment-only update resolving the "deferred to issue 04" note; `[tools]` still declares exactly the four runtimes. The Flutter exception bullet left the comments with the same retirement.
 - `.config/mise/mise.lock` — untouched.
 - `install.conf.yaml`, all `scripts/` stages — untouched by this decision (the `.fvmrc` link left `install.conf.yaml` with the Flutter retirement; the bootstrap itself never touched Flutter).
-- `.zshenv` / `.zshrc` — untouched by this decision: mise shims + activate keep owning runtime resolution, and every CLI integration (`fzf --zsh`, `zoxide init`, `oh-my-posh init`, `wt config shell init`) keeps executing its Homebrew binary. (`.zshrc` lost only the Dart CLI completion hook with the Flutter retirement.)
+- `.zshenv` / `.zshrc` — untouched by this decision: mise shims + activate keep owning runtime resolution, and every CLI integration (`fzf --zsh`, `zoxide init`, `oh-my-posh init`) keeps executing its Homebrew binary. (`.zshrc` lost only the Dart CLI completion hook with the Flutter retirement.)
 
 ## Manual acceptance checklist
 
 Observed on this machine (2026-10-05, macOS 26.5.1, mise 2026.10.2, read-only — no installs):
 
 - [x] `mise ls` unchanged: go 1.27.1, node 22.22.3, python 3.12.4, ruby 3.3.0 + 3.2.2 — all sourced from `~/.config/mise/config.toml` (the linked tracked config); no CLI appears.
-- [x] Interactive Zsh outside this repository resolves `node/python3/ruby/go/pod` to mise installs at the locked versions, and every retained CLI (fzf, zoxide, eza, rg, bat, fd, btop, spf, oh-my-posh, wt, lazygit, zellij, yazi, tmux, jq, nvim, bun, uv) to `/opt/homebrew/bin`.
+- [x] Interactive Zsh outside this repository resolves `node/python3/ruby/go/pod` to mise installs at the locked versions, and every retained CLI (fzf, zoxide, eza, rg, bat, fd, btop, spf, oh-my-posh, lazygit, tuios, yazi, tmux, jq, nvim, bun, uv) to `/opt/homebrew/bin`.
 - [x] Noninteractive Zsh outside this repository resolves the runtimes through the mise shim directory (shims sit first on PATH ahead of `PNPM_HOME` and Homebrew) and the CLIs through `/opt/homebrew/bin`.
-- [x] Shell integrations still emit under the retained owners: `fzf --zsh`, `zoxide init --cmd cd zsh`, `oh-my-posh init zsh`, `wt config shell init zsh`.
+- [x] Shell integrations still emit under the retained owners: `fzf --zsh`, `zoxide init --cmd cd zsh`, `oh-my-posh init zsh`.
 - [x] Retained tooling unaffected: pnpm 10.17.1, pi, opencode, gemini, poetry, uv, lms, rtk 0.51.0, gh, `~/go/bin` tools. (fvm and flutter were still installed when this checklist ran; both were removed later the same day — see the same-day follow-up note above.)
 - [ ] GUI-launched editors: covered by issue 06 (launch-environment integration).
 
