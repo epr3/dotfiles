@@ -150,6 +150,34 @@ unretried keybinding query, and a `grep -q` early exit that tripped the
 script's `pipefail`); all were corrected in `05-validate.sh` and the final
 run is the record.
 
+## Code-review fixes (2026-11-26)
+
+A final two-axis review pass changed no behavior; the isolated suite was rerun
+after the changes and matched the recorded baseline exactly.
+
+| Finding | Change |
+|---|---|
+| duplicated atomic write | `tuios-session.lua` shares one `publish()` helper (set `rw-------`, rename, delete on failure) between `write_atomic()` and `save()`; file modes and failure cleanup are unchanged |
+| repeated dash trimming | `scripts/tuios-wt.sh` trims only in `trim_dashes()`; labels are byte-identical (differential check against the previous script over 150 repo/branch cases, including the 48-character truncation edges: 0 differences) |
+| misleading `show()` | renamed `switch_or_attach()`, takes the session name as a parameter; callers no longer reassign the global `$name` |
+| hand-parsed JSON | `tuios ls --json` and `tuios worktree ls --json` are read with `jq` (declared in the Brewfile), NUL-separating fields; a failed query still means "no session" |
+| registration comments | `.zshenv` and the module name each other's exact function (`_tuios_restore_nvim`, `register`); the deliberate cross-language duplication is unchanged |
+| inconsistent pack lock | `nvim-pack-lock.json` gains `tuios-nvim-navigator` (`e52540c34f638f56d0bb31dec0d9556af48250d4`, HEAD from `git ls-remote`) and drops the obsoleted `vim-tmux-navigator`; declarations verified against `plugins.lua` |
+| README workflow list | documents `tuios worktree diff <session>` |
+
+Revalidation after the fixes: `03-prove.sh` 84 passed/0 failed/2 skipped,
+`04-driver.sh` 74 passed/0 failed, `05-validate.sh` 36 passed/0 failed/0
+skipped (exit 0). `bash -n`, `zsh -n`, YAML, Lua, and the lock file's JSON all
+parse.
+
+Pre-existing lock drift left alone because it is unrelated to this migration:
+the standalone lock still lists `flit.nvim`, `leap.nvim`, `mini.ai`,
+`mini.comment`, `mini.move`, `mini.pairs`, `mini.surround`, `vim-repeat`
+and `yanky.nvim`, which `lua/plugins.lua` does not declare (some are declared
+only by the VS Code profile, others are transitive dependencies or history).
+No user Neovim state was touched; the navigator installs on the next normal
+start.
+
 ## Checks run
 
 | Check | Result |

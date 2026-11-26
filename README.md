@@ -56,6 +56,7 @@ is the leader, then `p` opens pane mode, `t` tab mode, `s` scroll mode, and
   pane to switch that pane's client; outside TUIOS it prints the
   `tuios attach` command.
 - `tuios worktree ls` lists worktrees with the MERGED column;
+  `tuios worktree diff <session>` shows the worktree's commits;
   `tuios ship merge` lands a branch; `tuios worktree rm` removes the worktree
   and its session but keeps the branch.
 - `tuios` attaches to the last session, creating one when none exists. TUIOS

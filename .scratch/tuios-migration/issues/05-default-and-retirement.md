@@ -22,6 +22,8 @@ After required isolated validation, make TUIOS the terminal emulator's default m
 - 2026-11-26 (user authorization): the agent MAY run `./install --only link` after its changes are committed, and MAY run `brew uninstall` for zellij and worktrunk at the very end. No full bootstrap, no push.
 - 2026-11-26 (scope notes): also configure terminal-input startup (`startup.start_in_terminal_mode`), the built-in Catppuccin Macchiato theme, and the built-in Zellij keybinding preset where supported; switch the Ghostty `command` to TUIOS and decide the fate of the Ghostty alt+arrow CSI remaps; preserve historical ADRs, record the switch in a new dated ADR following docs/adr conventions.
 
+- 2026-11-26 (code-review fix pass): fixed the review findings without behavior change — one atomic-publish helper in `tuios-session.lua`; `trim_dashes()` plus a `switch_or_attach()` rename in `scripts/tuios-wt.sh`; jq-based JSON reads (jq is a Brewfile dependency); the pack lock synced with `plugins.lua` (added `tuios-nvim-navigator`, dropped the obsoleted `vim-tmux-navigator`); README lists `tuios worktree diff`. Revalidated in an isolated daemon: 03 84/0/2, 04 74/0, `05-validate.sh` 36/0/0. Details in findings/05 "Code-review fixes".
+
 ## Blocked by
 
 - [03: Add branch-oriented TUIOS sessions](03-branch-sessions.md)
