@@ -38,10 +38,8 @@ nvim_navigation = true
 theme = "catppuccin_macchiato"
 
 [keybindings]
-# The built-in Zellij unlock-first preset: Ctrl+g is the leader, then p / t /
-# s / o open pane, tab, scroll and session modes. It enables lock mode, so
-# keys go to the pane until Ctrl+g (spec user story 2).
-preset = "zellij"
+# Use the native TUIOS bindings with Ctrl+Space as the leader.
+leader_key = "ctrl+space"
 
 [daemon]
 # A restored pane offers an agent conversation as a Resume row, never as an
