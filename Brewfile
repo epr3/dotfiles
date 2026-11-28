@@ -6,39 +6,39 @@ tap "opensec-git/tap"
 # (docs/mise-runtime-migration.md). Existing local installs are not
 # uninstalled; cleanup needs separate human approval.
 
+brew "bash"
+brew "btop"
+brew "diffnav"
+brew "eza"
+brew "fzf"
+brew "gh"
 brew "git"
 brew "git-delta"
-brew "diffnav"
-brew "neovim"
-brew "zsh"
-# TUIOS is the default terminal multiplexer
-# (docs/adr/2026-11-26-tuios-default-multiplexer.md).
-brew "tuios"
-brew "lazygit"
-brew "zoxide"
-brew "fzf"
-brew "ripgrep"
-brew "eza"
-brew "oh-my-posh"
-brew "btop"
-brew "superfile"
-brew "bash"
-brew "gh"
 brew "idb"
-brew "rtk"
+# jq verifies the locked mise tool installs in scripts/install-mise-tools.sh,
+# which runs before `brew bundle` — so it must be listed here.
+brew "jq"
+brew "lazygit"
 brew "mise"
+brew "neovim"
+brew "oh-my-posh"
 # pi-bolt, the compiled Pi runtime, is owned by Homebrew: normal `brew upgrade`
 # applies, with no release pin or repo-owned formula
 # (docs/adr/2026-11-04-homebrew-owned-pi-bolt.md).
 brew "pi-bolt"
-# jq verifies the locked mise tool installs in scripts/install-mise-tools.sh,
-# which runs before `brew bundle` — so it must be listed here.
-brew "jq"
+brew "ripgrep"
+brew "rtk"
+brew "superfile"
+# TUIOS is the default terminal multiplexer
+# (docs/adr/2026-11-26-tuios-default-multiplexer.md).
+brew "tuios"
+brew "zoxide"
+brew "zsh"
 
-cask "ghostty"
 cask "amethyst"
+cask "calibre"
 cask "font-inconsolata"
 cask "font-inconsolata-nerd-font"
-cask "keycastr"
+cask "ghostty"
 cask "visual-studio-code"
 cask "vorssaint"
