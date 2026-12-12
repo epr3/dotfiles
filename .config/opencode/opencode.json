@@ -28,7 +28,9 @@
       "permissions": [
         { "action": "execute", "resource": "*", "effect": "allow" },
         { "action": "edit", "resource": ".scratch/**", "effect": "allow" },
-        { "action": "edit", "resource": "docs/agents/**", "effect": "allow" },
+        { "action": "edit", "resource": "docs/**", "effect": "allow" },
+        { "action": "edit", "resource": "GLOSSARY*.md", "effect": "allow" },
+        { "action": "edit", "resource": "**/GLOSSARY*.md", "effect": "allow" },
         { "action": "edit", "resource": "~/.local/share/agent/ctx/**", "effect": "allow" },
         { "action": "external_directory", "resource": "~/.local/share/agent/ctx/**", "effect": "allow" },
         { "action": "subagent", "resource": "implementer", "effect": "deny" },
