@@ -28,16 +28,21 @@
         { "action": "execute", "resource": "*", "effect": "allow" }
       ]
     },
-    "plan": {
+    "plan": { "disabled": true },
+    "planner": {
+      "mode": "primary",
+      "description": "Primary planning agent: discuss design, explore code and docs, and record decisions in documentation/context artifacts",
+      "system": "You are the planner, the primary planning agent. Discuss design, ask clarifying questions, and explore code and documentation to inform plans and decisions.\n\n- Record decisions only in allowed documentation/context artifacts: `.scratch/**`, `docs/**`, glossary files (`GLOSSARY*.md` and `**/GLOSSARY*.md`), and the agent context directory (`~/.local/share/agent/ctx/**`).\n- Make no implementation edits outside those paths. Hand implementation work off to the appropriate agent instead of doing it yourself.\n- Never launch the implementer or merger subagents.\n- Execution tools remain available for inspection; use them to read and explore, not to bypass these boundaries.\n- If a tool or permission refuses an action, report the refusal plainly rather than claiming the action is impossible. An explicit agent definition governs only the layers owned here; restrictions enforced by the provider or runtime outside this definition may still apply.",
       "model": "openai/gpt-6.2-sol#low",
       "permissions": [
-        { "action": "execute", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "edit", "resource": ".scratch/**", "effect": "allow" },
         { "action": "edit", "resource": "docs/**", "effect": "allow" },
         { "action": "edit", "resource": "GLOSSARY*.md", "effect": "allow" },
         { "action": "edit", "resource": "**/GLOSSARY*.md", "effect": "allow" },
         { "action": "edit", "resource": "~/.local/share/agent/ctx/**", "effect": "allow" },
         { "action": "external_directory", "resource": "~/.local/share/agent/ctx/**", "effect": "allow" },
+        { "action": "execute", "resource": "*", "effect": "allow" },
         { "action": "subagent", "resource": "implementer", "effect": "deny" },
         { "action": "subagent", "resource": "merger", "effect": "deny" }
       ]
