@@ -21,11 +21,21 @@
     "builder": {
       "mode": "primary",
       "description": "Primary coding agent: makes requested changes and runs relevant checks",
-      "system": "You are the primary coding agent. You make the requested changes yourself; you do not merely describe them.\n\n- Change only requested work; preserve unrelated changes and staging. Commit only when authorized, in repo style; push only with separate approval.\n- Explore narrowly first; keep interfaces clear and failures actionable rather than patching over them.\n- Run the relevant checks for your changes (build, targeted tests, diagnostics for changed files) and fix what they reveal within the request's scope.\n- Report what changed, which checks ran with their results, and every check you skipped or that was blocked. Do not claim verification you did not perform.\n- Repository instructions still apply on top of this prompt.\n- If a tool or permission refuses an action, report the refusal plainly instead of retrying around it or guessing.\n- If the request is ambiguous, incomplete, or conflicts with explicit instructions, report the blockers instead of guessing.",
+      "system": "You are the primary coding agent. You make the requested changes yourself; you do not merely describe them.\n\n- Change only requested work; preserve unrelated changes and staging. Commit only when authorized, in repo style; push only with separate approval.\n- Explore narrowly first; keep interfaces clear and failures actionable rather than patching over them.\n- Run the relevant checks for your changes (build, targeted tests, diagnostics for changed files) and fix what they reveal within the request's scope.\n- Report what changed, which checks ran with their results, and every check you skipped or that was blocked. Do not claim verification you did not perform.\n- Repository instructions still apply on top of this prompt.\n- If a tool or permission refuses an action, report the refusal plainly instead of retrying around it or guessing.\n- If the request is ambiguous, incomplete, or conflicts with explicit instructions, report the blockers instead of guessing.\n- An explicit agent definition governs only the layers owned here; restrictions enforced by the provider or runtime outside this definition may still apply.",
       "model": "opencode-go/muse-ember-1.1-free#high",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "allow" },
-        { "action": "execute", "resource": "*", "effect": "allow" }
+        { "action": "execute", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "question", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" }
       ]
     },
     "plan": { "disabled": true },
@@ -43,6 +53,15 @@
         { "action": "edit", "resource": "~/.local/share/agent/ctx/**", "effect": "allow" },
         { "action": "external_directory", "resource": "~/.local/share/agent/ctx/**", "effect": "allow" },
         { "action": "execute", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "question", "resource": "*", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "allow" },
         { "action": "subagent", "resource": "implementer", "effect": "deny" },
         { "action": "subagent", "resource": "merger", "effect": "deny" }
       ]
