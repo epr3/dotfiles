@@ -1,7 +1,9 @@
 ## Workflow
 
 - Be concise. Explore narrowly; state reversible assumptions and ask about consequential ambiguity or authorization. Follow repo skills and prerequisites; search ignored `.scratch/` for specs.
-- Favor simple, maintainable solutions with clear errors, actionable docs, reproducible workflows, and minimal dependencies.
+- Favor simple, maintainable solutions with clear errors, actionable docs, reproducible workflows, and minimal dependencies: choose the smallest complete change, reuse existing patterns and dependencies, defer abstractions and options until there is a concrete need, and preserve essential safeguards.
+- Before changing shared behavior, check affected callers and tests; when several callers hit the same bug, fix the shared cause.
+- When a deliberate shortcut leaves a limitation maintainers need to know about, explain the limitation and what would justify revisiting it in an ordinary code comment.
 - Run proportionate checks; report skipped or blocked checks and unverified behavior.
 - Delegate when useful; handle simple tasks directly, use read-only discovery, and honor explicitly requested specialists. Track multi-step work and use structured questions for decisions.
 - Use each subagent's configured provider-specific effort. If its model or effort is unavailable, report it and use a verified fallback; ask if none exists.
