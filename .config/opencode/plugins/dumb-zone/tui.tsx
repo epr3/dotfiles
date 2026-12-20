@@ -27,13 +27,19 @@ import { Plugin } from "@opencode/plugin/tui"
 import { For, Show, createMemo, createSignal } from "solid-js"
 import { configFromEnv, configFromOptions } from "./zone.ts"
 import {
+  activeGoPlan,
+  applyGoFailure,
+  applyGoSuccess,
+  nextGoReset,
+  type GoCache,
+} from "./go-usage.ts"
+import {
   catalogWindow,
   footerRuns,
   newestAssistantUsage,
   subscriptionPlans,
   type ModelRef,
   type Run,
-  type SubscriptionUsage,
   type UsagePlanView,
 } from "./segments.ts"
 
@@ -56,6 +62,105 @@ export default Plugin.define({
 
     /** The host location this CLI serves; the session record may refine it. */
     const location = () => context.location ?? context.data.location.default()
+
+    // Go allowance: authenticated usage/limits through the TUI's existing server
+    // connection. goCache holds the last accepted reading; the footer renders
+    // whatever activeGoPlan still accepts at paint time, so a window drops to
+    // the unknown dash at its reset instant without assuming 0%.
+    let goCache: GoCache = {}
+    let goResetTimer: ReturnType<typeof setTimeout> | undefined
+    let goInFlight = false
+    let goRequest = 0
+    let goPendingReset = false
+    let lastGoFetchAt = 0
+    const GO_TURN_THROTTLE_MS = 60_000
+
+    const clearGoReset = () => {
+      if (goResetTimer !== undefined) {
+        clearTimeout(goResetTimer)
+        goResetTimer = undefined
+      }
+    }
+
+    /** Arm one refresh for the next known reset instant; never polls. */
+    const scheduleGoReset = () => {
+      clearGoReset()
+      const at = nextGoReset(goCache, Date.now())
+      if (at === undefined) return
+      const delay = at - Date.now()
+      if (!Number.isFinite(delay) || delay > 2_147_483_647) return
+      goResetTimer = setTimeout(() => {
+        goResetTimer = undefined
+        // A timer can wake a few ms early: wait for the instant itself.
+        if (at - Date.now() > 0) {
+          scheduleGoReset()
+          return
+        }
+        refreshGo("reset")
+        bump()
+        scheduleGoReset()
+      }, Math.max(0, delay))
+    }
+
+    /** Sign-out or account switch: clear immediately and ignore old replies. */
+    const clearGo = () => {
+      goCache = {}
+      goRequest++
+      goInFlight = false
+      goPendingReset = false
+      clearGoReset()
+      bump()
+    }
+
+    const refreshGo = (reason: "display" | "turn" | "reset" | "account") => {
+      let usage: { limits?: (input?: unknown) => Promise<unknown> } | undefined
+      try {
+        usage = context.client?.experimental?.usage
+      } catch {
+        usage = undefined
+      }
+      const limits = usage?.limits
+      if (typeof limits !== "function") return
+      const now = Date.now()
+      if (reason === "turn" && now - lastGoFetchAt < GO_TURN_THROTTLE_MS) return
+      if (goInFlight) {
+        if (reason === "reset") goPendingReset = true
+        return
+      }
+      goInFlight = true
+      lastGoFetchAt = now
+      const request = ++goRequest
+      const isCurrent = () => request === goRequest
+      const dir = location()?.directory ?? directory
+      const input = dir ? { location: { directory: dir } } : undefined
+      let pending: Promise<unknown>
+      try {
+        pending = Promise.resolve(limits.call(usage, input))
+      } catch (error) {
+        pending = Promise.reject(error)
+      }
+      pending
+        .then((output) => {
+          if (!isCurrent()) return
+          goCache = applyGoSuccess(output, Date.now())
+          scheduleGoReset()
+          bump()
+        })
+        .catch(() => {
+          if (!isCurrent()) return
+          goCache = applyGoFailure(goCache, Date.now())
+          scheduleGoReset()
+          bump()
+        })
+        .finally(() => {
+          if (!isCurrent()) return
+          goInFlight = false
+          if (goPendingReset) {
+            goPendingReset = false
+            refreshGo("reset")
+          }
+        })
+    }
 
     /** The branch may change during a turn; refresh the host's VCS cache on turn edges. */
     const refreshVcs = () => {
@@ -144,12 +249,13 @@ export default Plugin.define({
 
     const mutedInk = () => tokenFor({ text: "", tone: "muted" })
 
-    // Provider wiring arrives with tickets 02-04; without a reading every window
-    // renders the unknown dash rather than a fabricated zero.
-    const readings: SubscriptionUsage | undefined = undefined
+    // Plus stays unavailable for now: every Plus window renders the unknown
+    // dash. Go renders the last accepted reading at paint time; expired windows
+    // are dropped at their resetsAt rather than assumed to be 0%.
     const subscription = createMemo<UsagePlanView[]>(() => {
       version()
-      return subscriptionPlans(readings, Date.now())
+      const now = Date.now()
+      return subscriptionPlans({ go: activeGoPlan(goCache, now) }, now)
     })
 
     context.ui.slot({
@@ -202,23 +308,37 @@ export default Plugin.define({
       context.data.on("session.execution.started", bump),
       context.data.on("session.execution.succeeded", () => {
         refreshVcs()
+        refreshGo("turn")
         bump()
       }),
       context.data.on("session.execution.failed", () => {
         refreshVcs()
+        refreshGo("turn")
         bump()
       }),
       context.data.on("session.execution.interrupted", () => {
         refreshVcs()
+        refreshGo("turn")
         bump()
       }),
       context.data.on("session.idle", bump),
       context.data.on("session.model.selected", bump),
       context.data.on("session.compaction.ended", bump),
+      context.data.on("credential.switched", (event: any) => {
+        if (event?.data?.integrationID !== "opencode") return
+        clearGo()
+        refreshGo("account")
+      }),
     ]
+
+    // First display: fetch the signed-in Console workspace's Go allowance once.
+    refreshGo("display")
 
     return () => {
       clearInterval(heartbeat)
+      clearGoReset()
+      goRequest++
+      goPendingReset = false
       for (const stop of stops) stop()
     }
   },
