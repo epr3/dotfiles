@@ -9,7 +9,7 @@
 - link:
     ~/.config/:
       path: .config/*
-      exclude: [.config/superfile, .config/opencode, .config/tuios]
+      exclude: [.config/superfile, .config/opencode, .config/tuios, .config/spaceman]
     ~/.config/superfile/config.toml:
       path: .config/superfile/config.toml
       glob: false
@@ -18,6 +18,12 @@
     # link only the managed fragment so the directory stays writable.
     ~/.config/tuios/config.d/10-dotfiles.toml:
       path: .config/tuios/config.d/10-dotfiles.toml
+      glob: false
+    # Spaceman keeps runtime state beside config.toml in Application Support,
+    # so link only the config file; the directory stays real (see the header
+    # in .config/spaceman/config.toml).
+    ~/Library/Application Support/Spaceman/config.toml:
+      path: .config/spaceman/config.toml
       glob: false
     ~/.local/bin/tuios-wt:
       path: scripts/tuios-wt.sh

@@ -1,0 +1,29 @@
+# Spaceman settings managed by this dotfiles repository.
+#
+# Dotbot links this file to ~/Library/Application Support/Spaceman/config.toml.
+# The Application Support directory stays real: Spaceman writes runtime
+# state beside the config (agent.log, journal.jsonl, window-memory.json,
+# workspace-state.json, locks), which must not land in this checkout.
+# Spaceman resolves the symlink when writing (verified with 'spaceman config
+# set' through a linked SPACEMAN_CONFIG), so GUI and CLI edits to shared
+# settings are written back here - change them in the repository.
+#
+# The workspace monitor assignments below are this machine's display UUID
+# ('spaceman displays' lists them); reassign per machine after install.
+# Spaceman configuration.
+version = 1
+
+[[workspaces]]
+workspace = 4
+monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
+
+[[workspaces]]
+workspace = 5
+monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
+
+[[workspaces]]
+workspace = 6
+monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
+
+[shortcuts]
+modifier = "ctrl+alt"
