@@ -1,28 +1,23 @@
-# Spaceman settings managed by this dotfiles repository.
-#
-# Dotbot links this file to ~/Library/Application Support/Spaceman/config.toml.
-# The Application Support directory stays real: Spaceman writes runtime
-# state beside the config (agent.log, journal.jsonl, window-memory.json,
-# workspace-state.json, locks), which must not land in this checkout.
-# Spaceman resolves the symlink when writing (verified with 'spaceman config
-# set' through a linked SPACEMAN_CONFIG), so GUI and CLI edits to shared
-# settings are written back here - change them in the repository.
-#
-# shortcut: workspace monitors name this machine's display UUID
-# ('spaceman displays'), reassign per machine after install.
+# Spaceman settings managed by this dotfiles repository. Dotbot links this
+# file to ~/Library/Application Support/Spaceman/config.toml; the directory
+# stays real because Spaceman writes runtime state (logs, journal, locks)
+# beside it, which must not land here. Spaceman resolves the symlink on
+# write (verified via 'spaceman config set'), so GUI/CLI edits land here.
+# shortcut: workspace monitors name this machine's ASUS display by name,
+# reassign per machine after install ('spaceman displays').
 version = 1
 
 [[workspaces]]
 workspace = 4
-monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
+monitor = "ASUS MQ16AH"
 
 [[workspaces]]
 workspace = 5
-monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
+monitor = "ASUS MQ16AH"
 
 [[workspaces]]
 workspace = 6
-monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
+monitor = "ASUS MQ16AH"
 
 [shortcuts]
 modifier = "ctrl+alt"

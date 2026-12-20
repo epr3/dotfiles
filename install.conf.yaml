@@ -19,10 +19,9 @@
     ~/.config/tuios/config.d/10-dotfiles.toml:
       path: .config/tuios/config.d/10-dotfiles.toml
       glob: false
-    # Spaceman keeps runtime state beside config.toml in Application Support,
-    # so link only the config file; the directory stays real (see the header
-    # in .config/spaceman/config.toml). force: a Spaceman already run outside
-    # this install leaves a regular file there, which relink alone won't replace.
+    # Spaceman keeps runtime state in Application Support, so only config.toml
+    # is linked (see .config/spaceman/config.toml); force replaces a regular
+    # file left by a Spaceman run outside this install.
     ~/Library/Application Support/Spaceman/config.toml:
       path: .config/spaceman/config.toml
       glob: false
