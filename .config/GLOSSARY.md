@@ -4,6 +4,12 @@ Application and developer-tool configuration managed under `.config/`.
 
 ## Language
 
+**Subscription usage**: The percentage of a subscription’s allowance consumed across all clients in a given **quota window**, as reported by the provider.
+_Avoid_: context usage, session token count.
+
+**Quota window**: A provider-defined period with its own allowance and reset time. The same activity can count toward both a five-hour window and a weekly window.
+_Avoid_: context window, calendar week.
+
 **Authorized commit**: A local agent-created commit authorized by an explicit request to commit or integrate, or by a subagent workflow, made in the repository's commit-message style while preserving unrelated changes and staging; pushing always needs separate approval.
 _Avoid_: autonomous commit, implied approval, confirmed commit.
 
