@@ -8,9 +8,8 @@
 # set' through a linked SPACEMAN_CONFIG), so GUI and CLI edits to shared
 # settings are written back here - change them in the repository.
 #
-# The workspace monitor assignments below are this machine's display UUID
-# ('spaceman displays' lists them); reassign per machine after install.
-# Spaceman configuration.
+# shortcut: workspace monitors name this machine's display UUID
+# ('spaceman displays'), reassign per machine after install.
 version = 1
 
 [[workspaces]]

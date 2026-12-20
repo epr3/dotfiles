@@ -20,7 +20,7 @@ git submodule update --init dotbot
 
 | Directory | What |
 |---|---|
-| `.config/` | Dotfile-managed tool config: tuios, gh-dash, oh-my-posh, lazygit, nvim (standalone + VS Code Neovim profile), ghostty, btop, Superfile, OpenCode, mise |
+| `.config/` | Dotfile-managed tool config: tuios, gh-dash, oh-my-posh, lazygit, nvim (standalone + VS Code Neovim profile), ghostty, btop, Superfile, OpenCode, mise, Spaceman |
 | `skills/` | Shared agent skills (one neutral source) — linked at `~/.agents/skills`, discovered natively by both Pi and OpenCode |
 | `.pi/` | pi coding agent config, themes, extensions |
 | `scripts/` | Idempotent bootstrap scripts (Homebrew, mise + locked tools, pnpm, CocoaPods, pi-bolt install/activate + pi extensions, git identity) |
