@@ -198,4 +198,88 @@ export function footerRuns(
   return runs
 }
 
+/** One subscription quota window: percent used and the reset time that replenishes it. */
+export interface QuotaWindow {
+  /** Percent of the allowance used, 0..100; undefined until a reading arrives. */
+  percent?: number
+  /** Reset time in epoch milliseconds; undefined until reported. */
+  resetsAt?: number
+}
+
+/** One plan's quota windows. */
+export interface PlanUsage {
+  /** The five-hour (rolling) window. */
+  fiveHour?: QuotaWindow
+  /** The seven-day (weekly) window. */
+  weekly?: QuotaWindow
+}
+
+/** Subscription readings for both plans; the footer shows them in fixed order. */
+export interface SubscriptionUsage {
+  plus?: PlanUsage
+  go?: PlanUsage
+}
+
+/** One window as drawn: label, percentage text, and the adjacent reset countdown. */
+export interface UsageWindowView {
+  label: string
+  percent: string
+  countdown?: string
+}
+
+/** One plan as drawn: its name and its windows in 5h then 7d order. */
+export interface UsagePlanView {
+  name: string
+  windows: UsageWindowView[]
+}
+
+/** Missing data placeholder, never a fabricated zero. */
+export const UNKNOWN_READING = "\u2014"
+
+/** Compact relative duration: 44m, 1h20m, 3d4h. */
+export function compactDuration(remainingMs: number): string {
+  const totalMinutes = Math.max(0, Math.floor(remainingMs / 60_000))
+  const days = Math.floor(totalMinutes / 1_440)
+  const hours = Math.floor((totalMinutes % 1_440) / 60)
+  const minutes = totalMinutes % 60
+  if (days > 0) return hours > 0 ? `${days}d${hours}h` : `${days}d`
+  if (hours > 0) return minutes > 0 ? `${hours}h${minutes}m` : `${hours}h`
+  return `${minutes}m`
+}
+
+function windowView(label: string, window: QuotaWindow | undefined, now: number): UsageWindowView {
+  const percent =
+    typeof window?.percent === "number" && Number.isFinite(window.percent)
+      ? `${Math.round(window.percent)}%`
+      : UNKNOWN_READING
+  const resetsAt = window?.resetsAt
+  const countdown =
+    typeof resetsAt === "number" && Number.isFinite(resetsAt) ? compactDuration(resetsAt - now) : undefined
+  return { label, percent, countdown }
+}
+
+/**
+ * Both plans in fixed Plus-then-Go order, each with its 5h and 7d windows.
+ * A window without a reading shows the unknown dash; a countdown appears only
+ * beside a reported reset time.
+ */
+export function subscriptionPlans(usage: SubscriptionUsage | undefined, now: number): UsagePlanView[] {
+  return [
+    {
+      name: "Plus",
+      windows: [
+        windowView("5h", usage?.plus?.fiveHour, now),
+        windowView("7d", usage?.plus?.weekly, now),
+      ],
+    },
+    {
+      name: "Go",
+      windows: [
+        windowView("5h", usage?.go?.fiveHour, now),
+        windowView("7d", usage?.go?.weekly, now),
+      ],
+    },
+  ]
+}
+
 export type { Zone, ZoneResult }

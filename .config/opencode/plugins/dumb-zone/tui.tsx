@@ -30,8 +30,11 @@ import {
   catalogWindow,
   footerRuns,
   newestAssistantUsage,
+  subscriptionPlans,
   type ModelRef,
   type Run,
+  type SubscriptionUsage,
+  type UsagePlanView,
 } from "./segments.ts"
 
 export default Plugin.define({
@@ -139,15 +142,57 @@ export default Plugin.define({
       }
     })
 
+    const mutedInk = () => tokenFor({ text: "", tone: "muted" })
+
+    // Provider wiring arrives with tickets 02-04; without a reading every window
+    // renders the unknown dash rather than a fabricated zero.
+    const readings: SubscriptionUsage | undefined = undefined
+    const subscription = createMemo<UsagePlanView[]>(() => {
+      version()
+      return subscriptionPlans(readings, Date.now())
+    })
+
     context.ui.slot({
       append: "prompt.footer.status",
       render: () => (
         <Show when={lines().length > 0}>
-          <text wrapMode="none">
-            <For each={lines()}>
-              {(run: Run) => <span style={{ fg: tokenFor(run) }}>{run.text}</span>}
-            </For>
-          </text>
+          <box flexDirection="column" flexShrink={1} minWidth={0}>
+            <text wrapMode="none">
+              <For each={lines()}>
+                {(run: Run) => <span style={{ fg: tokenFor(run) }}>{run.text}</span>}
+              </For>
+            </text>
+            <box flexDirection="row" flexWrap="wrap" columnGap={1}>
+              <For each={subscription()}>
+                {(plan, planIndex) => (
+                  <box flexDirection="row" flexShrink={1} minWidth={0} columnGap={1}>
+                    <text wrapMode="none" flexShrink={0}>
+                      <Show when={planIndex() === 0}>
+                        <span style={{ fg: mutedInk() }}>{"Used · "}</span>
+                      </Show>
+                      <Show when={planIndex() === 1}>
+                        <span style={{ fg: mutedInk() }}>{"│ "}</span>
+                      </Show>
+                      <span style={{ fg: mutedInk() }}>{plan.name}</span>
+                    </text>
+                    <box flexDirection="row" flexWrap="wrap" flexShrink={1} minWidth={0} columnGap={2}>
+                      <For each={plan.windows}>
+                        {(w) => (
+                          <text wrapMode="word">
+                            <span style={{ fg: mutedInk() }}>{`${w.label} `}</span>
+                            <span>{w.percent}</span>
+                            <Show when={w.countdown}>
+                              <span style={{ fg: mutedInk() }}>{` ↻${w.countdown}`}</span>
+                            </Show>
+                          </text>
+                        )}
+                      </For>
+                    </box>
+                  </box>
+                )}
+              </For>
+            </box>
+          </box>
         </Show>
       ),
     })
