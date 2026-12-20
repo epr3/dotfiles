@@ -19,5 +19,5 @@ monitor = "ASUS MQ16AH"
 workspace = 6
 monitor = "ASUS MQ16AH"
 
-[shortcuts]
-modifier = "ctrl+alt"
+[labs]
+activity = true
