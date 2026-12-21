@@ -467,24 +467,23 @@ export default Plugin.define({
                   {(run: Run) => <span style={{ fg: tokenFor(run) }}>{run.text}</span>}
                 </For>
               </text>
-              <box flexDirection="row" flexWrap="wrap" columnGap={1}>
+              <box flexDirection="column">
                 <For each={subscription()}>
                   {(plan) => (
                     <box flexDirection="row" flexShrink={1} minWidth={0} columnGap={1}>
-                      <text wrapMode="none" flexShrink={0}>
-                        <Show when={plan.prefix}>
-                          <span style={{ fg: mutedInk() }}>{plan.prefix}</span>
-                        </Show>
-                        <span style={{ fg: mutedInk() }}>{plan.name}</span>
-                      </text>
+                      <box flexShrink={0} width={4}>
+                        <text wrapMode="none">
+                          <span style={{ fg: mutedInk() }}>{plan.name}</span>
+                        </text>
+                      </box>
                       <box flexDirection="row" flexWrap="wrap" flexShrink={1} minWidth={0} columnGap={2}>
                         <For each={plan.windows}>
                           {(w) => (
                             <text wrapMode="word">
                               <span style={{ fg: mutedInk() }}>{`${w.label} `}</span>
-                              <span>{w.percent}</span>
+                              <span>{w.percent.padStart(3)}</span>
                               <Show when={w.countdown}>
-                                <span style={{ fg: mutedInk() }}>{` ↻${w.countdown}`}</span>
+                                <span style={{ fg: mutedInk() }}>{` ↻${w.countdown}`.padEnd(8)}</span>
                               </Show>
                             </text>
                           )}

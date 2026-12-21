@@ -241,8 +241,6 @@ interface UsageWindowView {
 
 /** One plan as drawn: its name and its windows in 5h then 7d order. */
 export interface UsagePlanView {
-  /** Leading text before the plan name ("Used · " on the first plan, a divider before the next). */
-  prefix?: string
   name: string
   windows: UsageWindowView[]
 }
@@ -273,12 +271,11 @@ function windowView(label: string, window: QuotaWindow | undefined, now: number)
 
 /** Fixed Plus-then-Go order; a window without a reading shows the unknown dash. */
 export function subscriptionPlans(usage: SubscriptionUsage | undefined, now: number): UsagePlanView[] {
-  const plans: readonly { name: string; plan?: PlanUsage; prefix: string }[] = [
-    { name: "Plus", plan: usage?.plus, prefix: "Used \u00B7 " },
-    { name: "Go", plan: usage?.go, prefix: "\u2502 " },
+  const plans: readonly { name: string; plan?: PlanUsage }[] = [
+    { name: "Plus", plan: usage?.plus },
+    { name: "Go", plan: usage?.go },
   ]
-  return plans.map(({ name, plan, prefix }) => ({
-    prefix,
+  return plans.map(({ name, plan }) => ({
     name,
     windows: [windowView("5h", plan?.fiveHour, now), windowView("7d", plan?.weekly, now)],
   }))
