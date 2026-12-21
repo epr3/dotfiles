@@ -3,21 +3,25 @@
 # stays real because Spaceman writes runtime state (logs, journal, locks)
 # beside it, which must not land here. Spaceman resolves the symlink on
 # write (verified via 'spaceman config set'), so GUI/CLI edits land here.
-# shortcut: workspace monitors name this machine's ASUS display by name,
+# shortcut: workspace monitors name this machine's MSI MAG241C display by name,
 # reassign per machine after install ('spaceman displays').
 version = 1
 
 [[workspaces]]
 workspace = 4
-monitor = "ASUS MQ16AH"
+monitor = "MSI MAG241C"
 
 [[workspaces]]
 workspace = 5
-monitor = "ASUS MQ16AH"
+monitor = "MSI MAG241C"
 
 [[workspaces]]
 workspace = 6
-monitor = "ASUS MQ16AH"
+monitor = "MSI MAG241C"
+
+[[workspaces]]
+workspace = 7
+monitor = "MSI MAG241C"
 
 [labs]
 activity = true
