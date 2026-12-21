@@ -2,9 +2,9 @@
 
 import { finite, percentInRange, type PlanUsage, type QuotaWindow } from "./segments.ts"
 
-/** Last successful Go reading, tied to the Console workspace that produced it. */
+/** Last successful Go reading, tied to the stored Go credential that produced it. */
 export interface GoReading {
-  workspaceId: string
+  credentialId: string
   fiveHour?: QuotaWindow
   weekly?: QuotaWindow
   /** Epoch ms of the last successful fetch; starts the ten-minute stale grace. */
@@ -20,41 +20,41 @@ export interface GoCache {
 
 const GO_STALE_GRACE_MS = 10 * 60_000
 
+function parseResetsAt(value: unknown): number | undefined {
+  if (typeof value === "string") {
+    const parsed = Date.parse(value)
+    return Number.isFinite(parsed) ? parsed : undefined
+  }
+  return finite(value) ? value : undefined
+}
+
 function readMeter(value: unknown): QuotaWindow | undefined {
   if (!value || typeof value !== "object") return undefined
   const raw = value as { percent?: unknown; resetsAt?: unknown }
-  const rawPercent = raw.percent
-  const rawResetsAt = raw.resetsAt
-  const percent = percentInRange(rawPercent) ? rawPercent : undefined
-  const resetsAt = finite(rawResetsAt) ? rawResetsAt : undefined
+  const percent = percentInRange(raw.percent) ? raw.percent : undefined
+  const resetsAt = parseResetsAt(raw.resetsAt)
   if (percent === undefined && resetsAt === undefined) return undefined
   return { percent, resetsAt }
 }
 
-// Only the rolling (5h) and weekly (7d) Go meters are read; monthly meters and Console budgets are ignored.
-function parseGoResponse(output: unknown): { workspaceId?: string; plan?: PlanUsage } {
-  const data = (output as { data?: unknown } | null | undefined)?.data
-  if (!data || typeof data !== "object") return {}
-  const info = data as { workspace?: { id?: unknown }; go?: unknown }
-  const workspaceId =
-    typeof info.workspace?.id === "string" && info.workspace.id.length > 0
-      ? info.workspace.id
-      : undefined
-  if (!workspaceId) return {}
-  const go = info.go
-  if (!go || typeof go !== "object") return { workspaceId }
-  const rolling = readMeter((go as { rolling?: unknown }).rolling)
-  const weekly = readMeter((go as { weekly?: unknown }).weekly)
-  if (!rolling && !weekly) return { workspaceId }
-  return { workspaceId, plan: { fiveHour: rolling, weekly } }
+// Only the rolling (5h) and weekly (7d) Go meters are read; monthly meters and status flags are ignored.
+function parseGoResponse(output: unknown): PlanUsage | undefined {
+  const usage = (output as { usage?: unknown } | null | undefined)?.usage
+  if (!usage || typeof usage !== "object") return undefined
+  const raw = usage as { rolling?: unknown; weekly?: unknown }
+  const rolling = readMeter(raw.rolling)
+  const weekly = readMeter(raw.weekly)
+  if (!rolling && !weekly) return undefined
+  return { fiveHour: rolling, weekly }
 }
 
-/** A changed workspace replaces the reading and drops its failure stamp; windows never merge across workspaces. */
-export function applyGoSuccess(cache: GoCache, output: unknown, now: number): GoCache {
-  const { workspaceId, plan } = parseGoResponse(output)
-  if (!workspaceId || !plan) return {}
-  const reading: GoReading = { workspaceId, fiveHour: plan.fiveHour, weekly: plan.weekly, lastSuccessAt: now }
-  if (cache.reading?.workspaceId !== workspaceId) return { reading }
+/** A changed credential replaces the reading and drops its failure stamp; windows never merge across credentials. */
+export function applyGoSuccess(cache: GoCache, credentialId: string, output: unknown, now: number): GoCache {
+  if (!credentialId) return {}
+  const plan = parseGoResponse(output)
+  if (!plan) return {}
+  const reading: GoReading = { credentialId, fiveHour: plan.fiveHour, weekly: plan.weekly, lastSuccessAt: now }
+  if (cache.reading?.credentialId !== credentialId) return { reading }
   return { ...cache, reading, failedAt: undefined }
 }
 

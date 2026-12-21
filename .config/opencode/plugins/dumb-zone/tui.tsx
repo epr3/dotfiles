@@ -73,6 +73,10 @@ export default Plugin.define({
     let lastTurnFetchAt = 0
     const GO_TURN_THROTTLE_MS = 60_000
     const GO_DISPLAY_RETRY_MS = 60_000
+    const GO_USAGE_URL = "https://opencode.ai/inference/go/v1/usage"
+    const GO_INTEGRATION_ID = "opencode-go"
+    const GO_TIMEOUT_MS = 4_000
+    const goUserAgent = `opencode/${context.app?.channel ?? "unknown"}/${context.app?.version ?? "unknown"}/${context.app?.name ?? "opencode"}`
     // setTimeout's 32-bit signed delay cap; a reset farther out waits for a later refresh.
     const MAX_TIMEOUT_MS = 2_147_483_647
 
@@ -113,15 +117,35 @@ export default Plugin.define({
       bump()
     }
 
-    const refreshGo = (reason: "display" | "turn" | "reset") => {
-      let usage: { limits?: (input?: unknown) => Promise<unknown> } | undefined
-      try {
-        usage = context.client?.experimental?.usage
-      } catch {
-        usage = undefined
+    /** The active stored OpenCode Go key, resolved through the client credential API. */
+    const resolveGoCredential = async (api: any): Promise<{ id: string; key: string } | undefined> => {
+      const result = await api.list()
+      const entries = Array.isArray(result) ? result : result?.data
+      if (!Array.isArray(entries)) return undefined
+      for (const entry of entries) {
+        if (
+          entry?.integrationID === GO_INTEGRATION_ID &&
+          entry?.active === true &&
+          entry?.value?.type === "key" &&
+          typeof entry.value.key === "string" &&
+          entry.value.key.length > 0 &&
+          typeof entry.id === "string" &&
+          entry.id.length > 0
+        ) {
+          return { id: entry.id, key: entry.value.key }
+        }
       }
-      const limits = usage?.limits
-      if (typeof limits !== "function") return
+      return undefined
+    }
+
+    const refreshGo = (reason: "display" | "turn" | "reset") => {
+      let api: { list?: () => Promise<unknown> } | undefined
+      try {
+        api = context.client?.credential
+      } catch {
+        api = undefined
+      }
+      if (typeof api?.list !== "function") return
       const now = Date.now()
       if (reason === "turn" && now - lastTurnFetchAt < GO_TURN_THROTTLE_MS) return
       if (goInFlight) {
@@ -133,18 +157,25 @@ export default Plugin.define({
       if (reason === "turn") lastTurnFetchAt = now
       const request = ++goRequest
       const isCurrent = () => request === goRequest
-      const dir = location()?.directory ?? directory
-      const input = dir ? { location: { directory: dir } } : undefined
-      let pending: Promise<unknown>
-      try {
-        pending = Promise.resolve(limits.call(usage, input))
-      } catch (error) {
-        pending = Promise.reject(error)
-      }
+      const pending = (async () => {
+        const credential = await resolveGoCredential(api)
+        if (!credential) throw new Error("No active OpenCode Go credential")
+        const response = await fetch(GO_USAGE_URL, {
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${credential.key}`,
+            "User-Agent": goUserAgent,
+          },
+          signal: AbortSignal.timeout(GO_TIMEOUT_MS),
+        })
+        if (!response.ok) throw new Error(`OpenCode Go usage request failed: HTTP ${response.status}`)
+        const body = await response.json()
+        return { credentialId: credential.id, body }
+      })()
       pending
-        .then((output) => {
+        .then(({ credentialId, body }) => {
           if (!isCurrent()) return
-          goCache = applyGoSuccess(goCache, output, Date.now())
+          goCache = applyGoSuccess(goCache, credentialId, body, Date.now())
           scheduleGoReset()
           bump()
         })
@@ -326,9 +357,8 @@ export default Plugin.define({
       context.data.on("session.idle", bump),
       context.data.on("session.model.selected", bump),
       context.data.on("session.compaction.ended", bump),
-      // shortcut: silent Console workspace changes have no host event, so only credential.switched clears now and the next fetched reading replaces the old workspace's windows; subscribe when the host exposes one.
       context.data.on("credential.switched", (event: any) => {
-        if (event?.data?.integrationID !== "opencode") return
+        if (event?.data?.integrationID !== GO_INTEGRATION_ID) return
         clearGo()
       }),
     ]
