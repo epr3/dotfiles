@@ -48,20 +48,30 @@ function parseGoResponse(output: unknown): PlanUsage | undefined {
   return { fiveHour: rolling, weekly }
 }
 
+/** Plan-agnostic cache shapes so Plus reuses the same identity, grace and reset handling as Go. */
+export type PlanReading = GoReading
+export type PlanCache = GoCache
+
 /** A changed credential replaces the reading and drops its failure stamp; windows never merge across credentials. */
-export function applyGoSuccess(cache: GoCache, credentialId: string, output: unknown, now: number): GoCache {
+export function applyPlanSuccess(cache: PlanCache, credentialId: string, plan: PlanUsage, now: number): PlanCache {
   if (!credentialId) return {}
-  const plan = parseGoResponse(output)
-  if (!plan) return {}
-  const reading: GoReading = { credentialId, fiveHour: plan.fiveHour, weekly: plan.weekly, lastSuccessAt: now }
+  const reading: PlanReading = { credentialId, fiveHour: plan.fiveHour, weekly: plan.weekly, lastSuccessAt: now }
   if (cache.reading?.credentialId !== credentialId) return { reading }
   return { ...cache, reading, failedAt: undefined }
+}
+
+export function applyGoSuccess(cache: GoCache, credentialId: string, output: unknown, now: number): GoCache {
+  const plan = parseGoResponse(output)
+  if (!plan) return {}
+  return applyPlanSuccess(cache, credentialId, plan, now)
 }
 
 /** A transient failure retains the last successful reading. */
 export function applyGoFailure(cache: GoCache, now: number): GoCache {
   return { ...cache, failedAt: now }
 }
+
+export const applyPlanFailure = applyGoFailure
 
 /** Windows past resetsAt drop out; only a failed attempt marks cached readings stale, until the grace deadline. */
 export function activeGoPlan(cache: GoCache, now: number): PlanUsage | undefined {
@@ -93,3 +103,7 @@ export function nextGoReset(cache: GoCache, now: number): number | undefined {
   }
   return next
 }
+
+/** Plan-agnostic names for the Go cache readers; Plus uses these directly. */
+export const activePlan = activeGoPlan
+export const nextReset = nextGoReset

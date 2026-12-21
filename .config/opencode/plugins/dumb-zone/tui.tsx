@@ -33,6 +33,7 @@ import {
   nextGoReset,
   type GoCache,
 } from "./go-usage.ts"
+import { activePlan, applyPlanFailure, applyPlusSuccess, nextReset, type PlanCache } from "./plus-usage.ts"
 import {
   catalogWindow,
   footerRuns,
@@ -202,6 +203,163 @@ export default Plugin.define({
       refreshGo("display")
     }
 
+    // Plus allowance from wham/usage via the legacy Codex OAuth login; token-sharing logins cannot read it and stay at the dash.
+    let plusCache: PlanCache = {}
+    let plusResetTimer: ReturnType<typeof setTimeout> | undefined
+    let plusInFlight = false
+    let plusRequest = 0
+    let plusPendingReset = false
+    let lastPlusFetchAt = 0
+    let lastPlusTurnFetchAt = 0
+    const PLUS_USAGE_URL = "https://chatgpt.com/backend-api/wham/usage"
+    const PLUS_INTEGRATION_ID = "openai"
+    const PLUS_TOKEN_SHARING_METHOD = "chatgpt-token-sharing"
+
+    const clearPlusReset = () => {
+      if (plusResetTimer !== undefined) {
+        clearTimeout(plusResetTimer)
+        plusResetTimer = undefined
+      }
+    }
+
+    /** Arm one refresh for the next known reset instant; never polls. */
+    const schedulePlusReset = () => {
+      clearPlusReset()
+      const at = nextReset(plusCache, Date.now())
+      if (at === undefined) return
+      const delay = at - Date.now()
+      if (!Number.isFinite(delay) || delay > MAX_TIMEOUT_MS) return
+      plusResetTimer = setTimeout(() => {
+        plusResetTimer = undefined
+        if (at - Date.now() > 0) {
+          schedulePlusReset()
+          return
+        }
+        refreshPlus("reset")
+        bump()
+        schedulePlusReset()
+      }, Math.max(0, delay))
+    }
+
+    /** Sign-out or account switch: clear immediately and ignore old replies. */
+    const clearPlus = () => {
+      plusCache = {}
+      plusRequest++
+      plusInFlight = false
+      plusPendingReset = false
+      clearPlusReset()
+      bump()
+    }
+
+    /** The account id rides in the access token's auth claim; metadata may carry it too. Decoding only, never logging it. */
+    const accountIdFromAccessToken = (token: string): string | undefined => {
+      try {
+        const part = token.split(".")[1]
+        if (!part) return undefined
+        const base64 = part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "=")
+        const payload = JSON.parse(atob(base64))
+        const id = payload?.["https://api.openai.com/auth"]?.chatgpt_account_id
+        return typeof id === "string" && id.length > 0 ? id : undefined
+      } catch {
+        return undefined
+      }
+    }
+
+    /** The active legacy Codex OAuth login, resolved through the client credential API. */
+    const resolvePlusCredential = async (api: any): Promise<{ identity: string; access: string; accountId?: string } | undefined> => {
+      const result = await api.list()
+      const entries = Array.isArray(result) ? result : result?.data
+      if (!Array.isArray(entries)) return undefined
+      for (const entry of entries) {
+        const value = entry?.value
+        if (
+          entry?.integrationID !== PLUS_INTEGRATION_ID ||
+          entry?.active !== true ||
+          value?.type !== "oauth" ||
+          value?.methodID === PLUS_TOKEN_SHARING_METHOD ||
+          typeof value?.access !== "string" ||
+          value.access.length === 0 ||
+          typeof entry.id !== "string" ||
+          entry.id.length === 0
+        ) {
+          continue
+        }
+        const metadata = value.metadata as { accountID?: unknown; accountId?: unknown; chatgpt_account_id?: unknown } | undefined
+        const fromMetadata = [metadata?.accountID, metadata?.accountId, metadata?.chatgpt_account_id].find(
+          (v): v is string => typeof v === "string" && v.length > 0,
+        )
+        const accountId = fromMetadata ?? accountIdFromAccessToken(value.access)
+        return { identity: accountId ?? entry.id, access: value.access, accountId }
+      }
+      return undefined
+    }
+
+    const refreshPlus = (reason: "display" | "turn" | "reset") => {
+      let api: { list?: () => Promise<unknown> } | undefined
+      try {
+        api = context.client?.credential
+      } catch {
+        api = undefined
+      }
+      if (typeof api?.list !== "function") return
+      const now = Date.now()
+      if (reason === "turn" && now - lastPlusTurnFetchAt < GO_TURN_THROTTLE_MS) return
+      if (plusInFlight) {
+        if (reason === "reset") plusPendingReset = true
+        return
+      }
+      plusInFlight = true
+      lastPlusFetchAt = now
+      if (reason === "turn") lastPlusTurnFetchAt = now
+      const request = ++plusRequest
+      const isCurrent = () => request === plusRequest
+      const pending = (async () => {
+        const credential = await resolvePlusCredential(api)
+        if (!credential) throw new Error("No active legacy Codex credential")
+        const headers: Record<string, string> = {
+          Accept: "application/json",
+          Authorization: "Bearer " + credential.access,
+          "User-Agent": goUserAgent,
+        }
+        if (credential.accountId) headers["ChatGPT-Account-Id"] = credential.accountId
+        const response = await fetch(PLUS_USAGE_URL, {
+          headers,
+          signal: AbortSignal.timeout(GO_TIMEOUT_MS),
+        })
+        if (!response.ok) throw new Error("ChatGPT usage request failed: HTTP " + response.status)
+        const body = await response.json()
+        return { identity: credential.identity, body }
+      })()
+      pending
+        .then(({ identity, body }) => {
+          if (!isCurrent()) return
+          plusCache = applyPlusSuccess(plusCache, identity, body, Date.now())
+          schedulePlusReset()
+          bump()
+        })
+        .catch(() => {
+          if (!isCurrent()) return
+          plusCache = applyPlanFailure(plusCache, Date.now())
+          schedulePlusReset()
+          bump()
+        })
+        .finally(() => {
+          if (!isCurrent()) return
+          plusInFlight = false
+          if (plusPendingReset) {
+            plusPendingReset = false
+            refreshPlus("reset")
+          }
+        })
+    }
+
+    /** First paint fetches once; a still-missing reading retries on repaint at most once a minute. */
+    const refreshPlusOnDisplay = () => {
+      if (plusCache.reading) return
+      if (lastPlusFetchAt > 0 && Date.now() - lastPlusFetchAt < GO_DISPLAY_RETRY_MS) return
+      refreshPlus("display")
+    }
+
     /** The branch may change during a turn; refresh the host's VCS cache on turn edges. */
     const refreshVcs = () => {
       const loc = location()
@@ -289,17 +447,18 @@ export default Plugin.define({
 
     const mutedInk = () => tokenFor({ text: "", tone: "muted" })
 
-    // Plus stays unavailable; Go renders activeGoPlan at paint time, marking failures ~ until the ten-minute grace ends.
+    // Plus and Go render their active plans at paint time, marking failures ~ until the ten-minute grace ends.
     const subscription = createMemo<UsagePlanView[]>(() => {
       version()
       const now = Date.now()
-      return subscriptionPlans({ go: activeGoPlan(goCache, now) }, now)
+      return subscriptionPlans({ plus: activePlan(plusCache, now), go: activeGoPlan(goCache, now) }, now)
     })
 
     context.ui.slot({
       append: "prompt.footer.status",
       render: () => {
         refreshGoOnDisplay()
+        refreshPlusOnDisplay()
         return (
           <Show when={lines().length > 0}>
             <box flexDirection="column" flexShrink={1} minWidth={0}>
@@ -341,10 +500,11 @@ export default Plugin.define({
       },
     })
 
-    /** A turn edge can change the branch and Go usage; refresh both, then repaint. */
+    /** A turn edge can change the branch and both plans' usage; refresh them, then repaint. */
     const onTurnEdge = () => {
       refreshVcs()
       refreshGo("turn")
+      refreshPlus("turn")
       bump()
     }
 
@@ -358,15 +518,17 @@ export default Plugin.define({
       context.data.on("session.model.selected", bump),
       context.data.on("session.compaction.ended", bump),
       context.data.on("credential.switched", (event: any) => {
-        if (event?.data?.integrationID !== GO_INTEGRATION_ID) return
-        clearGo()
+        if (event?.data?.integrationID === GO_INTEGRATION_ID) clearGo()
+        if (event?.data?.integrationID === PLUS_INTEGRATION_ID) clearPlus()
       }),
     ]
 
     return () => {
       clearInterval(heartbeat)
       clearGoReset()
+      clearPlusReset()
       goRequest++
+      plusRequest++
       goPendingReset = false
       for (const stop of stops) stop()
     }
