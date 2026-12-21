@@ -204,6 +204,8 @@ export interface QuotaWindow {
   percent?: number
   /** Reset time in epoch milliseconds; undefined until reported. */
   resetsAt?: number
+  /** True while a failed refresh leaves a cached reading in its ten-minute grace. */
+  stale?: boolean
 }
 
 /** One plan's quota windows. */
@@ -250,7 +252,7 @@ export function compactDuration(remainingMs: number): string {
 function windowView(label: string, window: QuotaWindow | undefined, now: number): UsageWindowView {
   const percent =
     typeof window?.percent === "number" && Number.isFinite(window.percent)
-      ? `${Math.round(window.percent)}%`
+      ? `${window.stale ? "~" : ""}${Math.round(window.percent)}%`
       : UNKNOWN_READING
   const resetsAt = window?.resetsAt
   const countdown =

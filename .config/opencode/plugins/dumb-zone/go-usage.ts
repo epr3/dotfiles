@@ -14,16 +14,19 @@ export interface GoReading {
   workspaceId: string
   fiveHour?: QuotaWindow
   weekly?: QuotaWindow
-  /** Epoch ms of the last successful fetch; the stale-grace ticket reads it. */
+  /** Epoch ms of the last successful fetch; starts the ten-minute stale grace. */
   lastSuccessAt: number
 }
 
-/** Go readings plus the last failure; the stale-grace ticket reads failedAt. */
+/** Go readings plus the last failure. */
 export interface GoCache {
   reading?: GoReading
   /** Epoch ms of the last failed refresh; cleared on success or sign-out. */
   failedAt?: number
 }
+
+/** How long a cached reading stays marked ~ after a failed refresh. */
+export const GO_STALE_GRACE_MS = 10 * 60_000
 
 function meter(value: unknown): QuotaWindow | undefined {
   if (!value || typeof value !== "object") return undefined
@@ -75,16 +78,23 @@ export function applyGoFailure(cache: GoCache, now: number): GoCache {
   return { ...cache, failedAt: now }
 }
 
-/** The Go plan as valid at now: a window past its reset instant reads as absent. */
+/**
+ * The Go plan as valid at now: a window past its reset instant reads as absent.
+ * Only an actual failed attempt marks cached readings stale; idle age alone
+ * leaves them fresh. Stale readings keep a ~ marker until their last-success
+ * deadline, then disappear so the footer shows the unknown dash locally.
+ */
 export function activeGoPlan(cache: GoCache, now: number): PlanUsage | undefined {
   const reading = cache.reading
   if (!reading) return undefined
+  const stale = typeof cache.failedAt === "number" && Number.isFinite(cache.failedAt)
+  if (stale && now >= reading.lastSuccessAt + GO_STALE_GRACE_MS) return undefined
   const live = (window: QuotaWindow | undefined): QuotaWindow | undefined => {
     if (!window) return undefined
     if (typeof window.resetsAt === "number" && Number.isFinite(window.resetsAt) && window.resetsAt <= now) {
       return undefined
     }
-    return window
+    return stale ? { ...window, stale: true } : window
   }
   const fiveHour = live(reading.fiveHour)
   const weekly = live(reading.weekly)

@@ -251,7 +251,8 @@ export default Plugin.define({
 
     // Plus stays unavailable for now: every Plus window renders the unknown
     // dash. Go renders the last accepted reading at paint time; expired windows
-    // are dropped at their resetsAt rather than assumed to be 0%.
+    // are dropped at their resetsAt rather than assumed to be 0%, and a failed
+    // refresh marks cached values ~ until ten minutes after the last success.
     const subscription = createMemo<UsagePlanView[]>(() => {
       version()
       const now = Date.now()
