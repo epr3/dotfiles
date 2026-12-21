@@ -21,3 +21,6 @@ monitor = "ASUS MQ16AH"
 
 [labs]
 activity = true
+
+[shortcuts]
+modifier = "ctrl+alt"
