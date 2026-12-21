@@ -29,6 +29,16 @@ import {
   type ZoneResult,
 } from "./zone.ts"
 
+/** True only for a real finite number; host readings can carry strings, NaN or Infinity. */
+export function finite(v: unknown): v is number {
+  return typeof v === "number" && Number.isFinite(v)
+}
+
+/** A percentage counts only within 0..100; anything else stays unavailable rather than clamped. */
+export function percentInRange(v: unknown): v is number {
+  return finite(v) && v >= 0 && v <= 100
+}
+
 /** Theme token roles a run may draw with; `undefined` is the default foreground. */
 export type Tone = "muted" | "success" | "warning" | "error"
 
@@ -223,7 +233,7 @@ export interface SubscriptionUsage {
 }
 
 /** One window as drawn: label, percentage text, and the adjacent reset countdown. */
-export interface UsageWindowView {
+interface UsageWindowView {
   label: string
   percent: string
   countdown?: string
@@ -231,15 +241,17 @@ export interface UsageWindowView {
 
 /** One plan as drawn: its name and its windows in 5h then 7d order. */
 export interface UsagePlanView {
+  /** Leading text before the plan name ("Used · " on the first plan, a divider before the next). */
+  prefix?: string
   name: string
   windows: UsageWindowView[]
 }
 
 /** Missing data placeholder, never a fabricated zero. */
-export const UNKNOWN_READING = "\u2014"
+const UNKNOWN_READING = "\u2014"
 
 /** Compact relative duration: 44m, 1h20m, 3d4h. */
-export function compactDuration(remainingMs: number): string {
+function compactDuration(remainingMs: number): string {
   const totalMinutes = Math.max(0, Math.floor(remainingMs / 60_000))
   const days = Math.floor(totalMinutes / 1_440)
   const hours = Math.floor((totalMinutes % 1_440) / 60)
@@ -250,38 +262,26 @@ export function compactDuration(remainingMs: number): string {
 }
 
 function windowView(label: string, window: QuotaWindow | undefined, now: number): UsageWindowView {
-  const percent =
-    typeof window?.percent === "number" && Number.isFinite(window.percent)
-      ? `${window.stale ? "~" : ""}${Math.round(window.percent)}%`
-      : UNKNOWN_READING
+  const rawPercent = window?.percent
+  const percent = percentInRange(rawPercent)
+    ? `${window?.stale ? "~" : ""}${Math.round(rawPercent)}%`
+    : UNKNOWN_READING
   const resetsAt = window?.resetsAt
-  const countdown =
-    typeof resetsAt === "number" && Number.isFinite(resetsAt) ? compactDuration(resetsAt - now) : undefined
+  const countdown = finite(resetsAt) ? compactDuration(resetsAt - now) : undefined
   return { label, percent, countdown }
 }
 
-/**
- * Both plans in fixed Plus-then-Go order, each with its 5h and 7d windows.
- * A window without a reading shows the unknown dash; a countdown appears only
- * beside a reported reset time.
- */
+/** Fixed Plus-then-Go order; a window without a reading shows the unknown dash. */
 export function subscriptionPlans(usage: SubscriptionUsage | undefined, now: number): UsagePlanView[] {
-  return [
-    {
-      name: "Plus",
-      windows: [
-        windowView("5h", usage?.plus?.fiveHour, now),
-        windowView("7d", usage?.plus?.weekly, now),
-      ],
-    },
-    {
-      name: "Go",
-      windows: [
-        windowView("5h", usage?.go?.fiveHour, now),
-        windowView("7d", usage?.go?.weekly, now),
-      ],
-    },
+  const plans: readonly { name: string; plan?: PlanUsage; prefix: string }[] = [
+    { name: "Plus", plan: usage?.plus, prefix: "Used \u00B7 " },
+    { name: "Go", plan: usage?.go, prefix: "\u2502 " },
   ]
+  return plans.map(({ name, plan, prefix }) => ({
+    prefix,
+    name,
+    windows: [windowView("5h", plan?.fiveHour, now), windowView("7d", plan?.weekly, now)],
+  }))
 }
 
 export type { Zone, ZoneResult }

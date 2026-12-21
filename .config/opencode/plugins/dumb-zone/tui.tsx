@@ -63,17 +63,18 @@ export default Plugin.define({
     /** The host location this CLI serves; the session record may refine it. */
     const location = () => context.location ?? context.data.location.default()
 
-    // Go allowance: authenticated usage/limits through the TUI's existing server
-    // connection. goCache holds the last accepted reading; the footer renders
-    // whatever activeGoPlan still accepts at paint time, so a window drops to
-    // the unknown dash at its reset instant without assuming 0%.
+    // Go allowance: goCache holds the last accepted reading; paints drop expired windows to — without assuming 0%.
     let goCache: GoCache = {}
     let goResetTimer: ReturnType<typeof setTimeout> | undefined
     let goInFlight = false
     let goRequest = 0
     let goPendingReset = false
     let lastGoFetchAt = 0
+    let lastTurnFetchAt = 0
     const GO_TURN_THROTTLE_MS = 60_000
+    const GO_DISPLAY_RETRY_MS = 60_000
+    // setTimeout's 32-bit signed delay cap; a reset farther out waits for a later refresh.
+    const MAX_TIMEOUT_MS = 2_147_483_647
 
     const clearGoReset = () => {
       if (goResetTimer !== undefined) {
@@ -88,7 +89,7 @@ export default Plugin.define({
       const at = nextGoReset(goCache, Date.now())
       if (at === undefined) return
       const delay = at - Date.now()
-      if (!Number.isFinite(delay) || delay > 2_147_483_647) return
+      if (!Number.isFinite(delay) || delay > MAX_TIMEOUT_MS) return
       goResetTimer = setTimeout(() => {
         goResetTimer = undefined
         // A timer can wake a few ms early: wait for the instant itself.
@@ -112,7 +113,7 @@ export default Plugin.define({
       bump()
     }
 
-    const refreshGo = (reason: "display" | "turn" | "reset" | "account") => {
+    const refreshGo = (reason: "display" | "turn" | "reset") => {
       let usage: { limits?: (input?: unknown) => Promise<unknown> } | undefined
       try {
         usage = context.client?.experimental?.usage
@@ -122,13 +123,14 @@ export default Plugin.define({
       const limits = usage?.limits
       if (typeof limits !== "function") return
       const now = Date.now()
-      if (reason === "turn" && now - lastGoFetchAt < GO_TURN_THROTTLE_MS) return
+      if (reason === "turn" && now - lastTurnFetchAt < GO_TURN_THROTTLE_MS) return
       if (goInFlight) {
         if (reason === "reset") goPendingReset = true
         return
       }
       goInFlight = true
       lastGoFetchAt = now
+      if (reason === "turn") lastTurnFetchAt = now
       const request = ++goRequest
       const isCurrent = () => request === goRequest
       const dir = location()?.directory ?? directory
@@ -142,7 +144,7 @@ export default Plugin.define({
       pending
         .then((output) => {
           if (!isCurrent()) return
-          goCache = applyGoSuccess(output, Date.now())
+          goCache = applyGoSuccess(goCache, output, Date.now())
           scheduleGoReset()
           bump()
         })
@@ -160,6 +162,13 @@ export default Plugin.define({
             refreshGo("reset")
           }
         })
+    }
+
+    /** First paint fetches once; a still-missing reading retries on repaint at most once a minute. */
+    const refreshGoOnDisplay = () => {
+      if (goCache.reading) return
+      if (lastGoFetchAt > 0 && Date.now() - lastGoFetchAt < GO_DISPLAY_RETRY_MS) return
+      refreshGo("display")
     }
 
     /** The branch may change during a turn; refresh the host's VCS cache on turn edges. */
@@ -249,10 +258,7 @@ export default Plugin.define({
 
     const mutedInk = () => tokenFor({ text: "", tone: "muted" })
 
-    // Plus stays unavailable for now: every Plus window renders the unknown
-    // dash. Go renders the last accepted reading at paint time; expired windows
-    // are dropped at their resetsAt rather than assumed to be 0%, and a failed
-    // refresh marks cached values ~ until ten minutes after the last success.
+    // Plus stays unavailable; Go renders activeGoPlan at paint time, marking failures ~ until the ten-minute grace ends.
     const subscription = createMemo<UsagePlanView[]>(() => {
       version()
       const now = Date.now()
@@ -261,79 +267,71 @@ export default Plugin.define({
 
     context.ui.slot({
       append: "prompt.footer.status",
-      render: () => (
-        <Show when={lines().length > 0}>
-          <box flexDirection="column" flexShrink={1} minWidth={0}>
-            <text wrapMode="none">
-              <For each={lines()}>
-                {(run: Run) => <span style={{ fg: tokenFor(run) }}>{run.text}</span>}
-              </For>
-            </text>
-            <box flexDirection="row" flexWrap="wrap" columnGap={1}>
-              <For each={subscription()}>
-                {(plan, planIndex) => (
-                  <box flexDirection="row" flexShrink={1} minWidth={0} columnGap={1}>
-                    <text wrapMode="none" flexShrink={0}>
-                      <Show when={planIndex() === 0}>
-                        <span style={{ fg: mutedInk() }}>{"Used · "}</span>
-                      </Show>
-                      <Show when={planIndex() === 1}>
-                        <span style={{ fg: mutedInk() }}>{"│ "}</span>
-                      </Show>
-                      <span style={{ fg: mutedInk() }}>{plan.name}</span>
-                    </text>
-                    <box flexDirection="row" flexWrap="wrap" flexShrink={1} minWidth={0} columnGap={2}>
-                      <For each={plan.windows}>
-                        {(w) => (
-                          <text wrapMode="word">
-                            <span style={{ fg: mutedInk() }}>{`${w.label} `}</span>
-                            <span>{w.percent}</span>
-                            <Show when={w.countdown}>
-                              <span style={{ fg: mutedInk() }}>{` ↻${w.countdown}`}</span>
-                            </Show>
-                          </text>
-                        )}
-                      </For>
+      render: () => {
+        refreshGoOnDisplay()
+        return (
+          <Show when={lines().length > 0}>
+            <box flexDirection="column" flexShrink={1} minWidth={0}>
+              <text wrapMode="none">
+                <For each={lines()}>
+                  {(run: Run) => <span style={{ fg: tokenFor(run) }}>{run.text}</span>}
+                </For>
+              </text>
+              <box flexDirection="row" flexWrap="wrap" columnGap={1}>
+                <For each={subscription()}>
+                  {(plan) => (
+                    <box flexDirection="row" flexShrink={1} minWidth={0} columnGap={1}>
+                      <text wrapMode="none" flexShrink={0}>
+                        <Show when={plan.prefix}>
+                          <span style={{ fg: mutedInk() }}>{plan.prefix}</span>
+                        </Show>
+                        <span style={{ fg: mutedInk() }}>{plan.name}</span>
+                      </text>
+                      <box flexDirection="row" flexWrap="wrap" flexShrink={1} minWidth={0} columnGap={2}>
+                        <For each={plan.windows}>
+                          {(w) => (
+                            <text wrapMode="word">
+                              <span style={{ fg: mutedInk() }}>{`${w.label} `}</span>
+                              <span>{w.percent}</span>
+                              <Show when={w.countdown}>
+                                <span style={{ fg: mutedInk() }}>{` ↻${w.countdown}`}</span>
+                              </Show>
+                            </text>
+                          )}
+                        </For>
+                      </box>
                     </box>
-                  </box>
-                )}
-              </For>
+                  )}
+                </For>
+              </box>
             </box>
-          </box>
-        </Show>
-      ),
+          </Show>
+        )
+      },
     })
+
+    /** A turn edge can change the branch and Go usage; refresh both, then repaint. */
+    const onTurnEdge = () => {
+      refreshVcs()
+      refreshGo("turn")
+      bump()
+    }
 
     const stops = [
       context.data.on("session.step.ended", bump),
       context.data.on("session.execution.started", bump),
-      context.data.on("session.execution.succeeded", () => {
-        refreshVcs()
-        refreshGo("turn")
-        bump()
-      }),
-      context.data.on("session.execution.failed", () => {
-        refreshVcs()
-        refreshGo("turn")
-        bump()
-      }),
-      context.data.on("session.execution.interrupted", () => {
-        refreshVcs()
-        refreshGo("turn")
-        bump()
-      }),
+      context.data.on("session.execution.succeeded", onTurnEdge),
+      context.data.on("session.execution.failed", onTurnEdge),
+      context.data.on("session.execution.interrupted", onTurnEdge),
       context.data.on("session.idle", bump),
       context.data.on("session.model.selected", bump),
       context.data.on("session.compaction.ended", bump),
+      // shortcut: silent Console workspace changes have no host event, so only credential.switched clears now and the next fetched reading replaces the old workspace's windows; subscribe when the host exposes one.
       context.data.on("credential.switched", (event: any) => {
         if (event?.data?.integrationID !== "opencode") return
         clearGo()
-        refreshGo("account")
       }),
     ]
-
-    // First display: fetch the signed-in Console workspace's Go allowance once.
-    refreshGo("display")
 
     return () => {
       clearInterval(heartbeat)
