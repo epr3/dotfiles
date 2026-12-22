@@ -8,8 +8,20 @@
 version = 1
 
 [[workspaces]]
+workspace = 1
+monitor = "main"
+
+[[workspaces]]
+workspace = 2
+monitor = "main"
+
+[[workspaces]]
+workspace = 3
+monitor = "main"
+
+[[workspaces]]
 workspace = 4
-monitor = "MSI MAG241C"
+monitor = "main"
 
 [[workspaces]]
 workspace = 5
@@ -22,6 +34,18 @@ monitor = "MSI MAG241C"
 [[workspaces]]
 workspace = 7
 monitor = "MSI MAG241C"
+
+[[workspaces]]
+workspace = 8
+monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
+
+[[workspaces]]
+workspace = 9
+monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
+
+[[workspaces]]
+workspace = 10
+monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
 
 [labs]
 activity = true
