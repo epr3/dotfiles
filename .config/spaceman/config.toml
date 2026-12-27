@@ -25,19 +25,7 @@ monitor = "main"
 
 [[workspaces]]
 workspace = 5
-monitor = "MSI MAG241C"
-
-[[workspaces]]
-workspace = 6
-monitor = "MSI MAG241C"
-
-[[workspaces]]
-workspace = 7
-monitor = "MSI MAG241C"
-
-[[workspaces]]
-workspace = 8
-monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
+monitor = "D4A3CE32-CB05-402E-A720-DC52BA95EB13"
 
 [[workspaces]]
 workspace = 9
@@ -46,6 +34,14 @@ monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
 [[workspaces]]
 workspace = 10
 monitor = "2413A8D3-6EB4-4017-BE5D-699CA5F84C91"
+
+[[workspaces]]
+workspace = 6
+monitor = "D4A3CE32-CB05-402E-A720-DC52BA95EB13"
+
+[[workspaces]]
+workspace = 7
+monitor = "D4A3CE32-CB05-402E-A720-DC52BA95EB13"
 
 [labs]
 activity = true
