@@ -57,20 +57,37 @@ Iterate until the user approves the breakdown.
 
 ### 5. Publish the tickets to the configured tracker
 
-Publish the approved tickets using the configured tracker document for paths, format, metadata and operations. Resolve the board location with `<setup-context skill dir>/resolve-location.sh board` from the code repo when using local files. Apply the configured `ready-for-agent` role only when triage is enabled.
+Publish the approved tickets using the configured tracker document for paths, format, metadata and operations. Resolve the board location with `<setup-context skill dir>/resolve-location.sh board` from the code repo when using local files. Apply the configured `ready-for-agent` role only when triage is enabled; the tickets are agent-grabbable by construction.
 
-- **Local files** → write one file per ticket in dependency order, using the tracker's numbering and recording each blocker. Include the end-to-end behavior and acceptance criteria.
+- **Local files** → write one file per ticket in dependency order (blockers first), using the tracker's numbering and recording each blocker. Use the per-ticket file template below: one ticket per file, never a single combined file.
 - **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue (tracker doc's operation).
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 
 Do NOT close or modify any parent issue.
 
+The templates below are the default per-ticket formats; explicit tracker format, numbering and metadata from the configured tracker document win. Apply the `ready-for-agent` status line only when triage is enabled; omit it otherwise.
+
+<local-ticket-template>
+
+# <NN>: <Ticket title>
+
+**What to build:** the end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
+
+**Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
+
+**Status:** ready-for-agent
+
+- [ ] Acceptance criterion 1
+- [ ] Acceptance criterion 2
+
+</local-ticket-template>
+
 <issue-template>
 
-## Parent
+## Parent (optional)
 
-A reference to the parent issue on the tracker (if the source was an existing issue, otherwise omit this section).
+The parent issue's title followed by its reference on the tracker.
 
 ## What to build
 

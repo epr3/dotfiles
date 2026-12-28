@@ -16,7 +16,7 @@ Read the configured issue tracker and triage settings before publishing. If they
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it using the configured tracker document. When triage is enabled, apply the configured `ready-for-agent` role; no additional triage is needed.
+3. Write the spec using the template below, then publish it using the configured tracker document; when using local files, resolve the board location with `<setup-context skill dir>/resolve-location.sh board` from the code repo. When triage is enabled, apply the configured `ready-for-agent` role; no additional triage is needed.
 
 <spec-template>
 
