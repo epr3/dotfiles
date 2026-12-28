@@ -16,8 +16,8 @@ Most repos have a single [bounded context](https://martinfowler.com/bliki/Bounde
 ├── GLOSSARY.md
 ├── docs/
 │   └── adr/
-│       ├── 0001-event-sourced-orders.md
-│       └── 0002-postgres-for-write-model.md
+│       ├── 2026-01-12-event-sourced-orders.md
+│       └── 2026-02-03-postgres-for-write-model.md
 └── src/
 ```
 
@@ -31,13 +31,13 @@ If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The m
 ├── src/
 │   ├── ordering/
 │   │   ├── GLOSSARY.md
-│   │   └── docs/adr/                 ← context-specific decisions
+│   │   └── adr/                      ← context-specific decisions
 │   └── billing/
 │       ├── GLOSSARY.md
-│       └── docs/adr/
+│       └── adr/
 ```
 
-Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no ADR directory exists, create it (`docs/adr/` system-wide or `<dir>/adr/` per context) when the first ADR is needed.
 
 Resolve where these live before writing: under the retained context store the glossary + ADR home is the **context worktree** for the current code branch, or the code repo root under **in-repo context**; resolve it with the procedure in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) → *Resolving the context store*.
 

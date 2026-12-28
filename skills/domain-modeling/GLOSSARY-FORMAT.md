@@ -39,7 +39,7 @@ Context files stay small by **splitting, summarizing, and deleting**. Summarize 
 - **Size valve = split.** When a glossary outgrows quick scanning (rule of thumb: ~40 terms or ~200 lines), promote it along the code structure: root `GLOSSARY.md` -> `GLOSSARY-MAP.md` + per-dir `GLOSSARY.md` files (the multi-context mechanism below). Terms move whole; split is a relocation, not a rewrite.
 - **Prune the dead.** A renamed concept's old name joins the successor's `_Avoid_` list; a concept that's genuinely obsolete is simply deleted; the glossary is the working set, and git history keeps the past.
 - **Accumulating sections crystallise, then trim.** Before replacing a dialogue exchange or clearing a resolved ambiguity, fold what it taught into the term entries themselves (the definition sentence or `_Avoid_` list); then the dialogue keeps only the few exchanges that best mark boundaries, and "Flagged ambiguities" holds only *open* flags.
-- **ADRs that no longer matter can be deleted.** The code is the source of truth for what the app does; when a decision changes, write a new ADR for the new decision, list the old approach in its Considered Options, and delete the old ADR ([ADR-FORMAT.md](./ADR-FORMAT.md)).
+- **ADRs that no longer matter can be deleted.** See [ADR-FORMAT.md](./ADR-FORMAT.md) → *When a decision changes*.
 
 ## Where it lives: the context store
 

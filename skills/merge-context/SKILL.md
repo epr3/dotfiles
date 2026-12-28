@@ -30,7 +30,7 @@ Read both glossaries (`GLOSSARY.md` / per-context) and ADRs. Classify every term
 - **Divergent**: same term, different definition -> conflict; don't pick silently.
 - **Alias clash**: source's primary term sits on target's `_Avoid_` list (or vice versa) -> a real domain disagreement; surface it.
 
-ADRs: union by `YYYY-MM-DD-slug`; identical dedupe; same slug, different body -> conflict; decisions that contradict across the two -> flag (supersede per [ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md), never delete). Map relationships: union; repoint any link that pointed at a context being folded away.
+ADRs: union by `YYYY-MM-DD-slug`; identical dedupe; same slug, different body -> conflict; decisions that contradict across the two -> flag for the user, never auto-pick meaning; when a decision is superseded, follow [ADR-FORMAT.md](../domain-modeling/ADR-FORMAT.md) → *When a decision changes* (new ADR records the dropped approach in Considered Options, old ADR deleted). Map relationships: union; repoint any link that pointed at a context being folded away.
 
 ### 3. Present
 

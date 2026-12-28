@@ -4,7 +4,7 @@ Issues and specs for this repo live as markdown files under `.scratch/` at the b
 
 ## Ticket format
 
-`to-tickets` writes one file per ticket under `.scratch/<feature-slug>/issues/` (never a single combined tickets file): `<NN>-<slug>.md` numbered from `01` in dependency order (blockers first), H1 `# <NN>: <title>`, **What to build**, **Blocked by**, and acceptance-criteria checkboxes. When triage is enabled, record the configured `ready-for-agent` role as a status line. A feature dir carries a `spec.md`; a dir carrying a `map.md` instead is a `wayfinder` effort (its issues are **decision tickets**, not implementation slices); the spec lives at `.scratch/<feature-slug>/spec.md`.
+`to-tickets` writes one file per ticket under `.scratch/<feature-slug>/issues/` (never a single combined tickets file): `<NN>-<slug>.md` numbered from `01` in dependency order (blockers first), H1 `# <NN>: <title>`, `**Status:** ready-for-agent` when triage is enabled or the tracker format requires a status line, `## What to build`, `## Acceptance criteria`, and `## Blocked by`. A feature dir carries a `spec.md`; a dir carrying a `map.md` instead is a `wayfinder` effort (its issues are **decision tickets**, not implementation slices); the spec lives at `.scratch/<feature-slug>/spec.md`.
 
 This tracker has no label mechanism; use each skill's status and blocking conventions. On a real tracker, the triage skills' label strings and mappings apply as the `triage` skill describes.
 
@@ -25,6 +25,6 @@ The `wayfinder` map is `.scratch/<effort-slug>/map.md`; child **decision tickets
 - **Out of scope**: close the ticket and add one line under the map's `Out of scope` section, linked from the ticket. Out-of-scope tickets never graduate to the frontier.
 - **Closing a decision ticket**: record the decision in the ticket, set `status: resolved`, then add a context pointer (one-line gist + relative link) under the map's `## Decisions so far` heading.
 
-## When a skill says "fetch the relevant issue"
+## When a skill says "fetch the relevant ticket"
 
 Read the matching `.scratch/*/issues/*.md` file (feature dirs plus wayfinder efforts; skip effort dirs only when the caller means feature work, `wayfinder` explicitly queries its own effort dir).

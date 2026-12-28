@@ -33,7 +33,7 @@ If the choice conflicts with mandatory repository policy, stop execution and tel
 
 If the integration tip advances, reconcile again. Never silently change strategy, discard work, or rewrite shared integration history.
 
-Pass the strategy in the delegation instructions to the **merger subagent** only. Do not add CLI flags or change global merger defaults.
+Pass the selected strategy and its mode mechanics and rules (the reconcile step and merge-commit vs rebase/fast-forward requirement above, plus re-reconciling when the tip advances) in the delegation instructions to the **merger subagent** only. Do not add CLI flags or change global merger defaults.
 
 ## Steps
 
@@ -48,7 +48,7 @@ Pass the strategy in the delegation instructions to the **merger subagent** only
    - loads the skill named "tdd" to build the ticket;
    - commits the ticket's work as needed, then reports readiness without merging or reconciling the integration branch tip itself
 
-5. Once an **implementer subagent** reports readiness, integrate the ticket onto the integration branch with a **merger subagent**, one ticket at a time against the latest integration tip. Tell the merger the selected **history strategy**; the merger alone reconciles and retries against a moving tip. The merger:
+5. Once an **implementer subagent** reports readiness, integrate the ticket onto the integration branch with a **merger subagent**, one ticket at a time against the latest integration tip. Tell the merger the selected **history strategy** and its mode mechanics and rules (from *History strategy*: how to reconcile, the explicit merge commit / fast-forward-only requirement, and the re-reconcile rule); the merger alone reconciles and retries against a moving tip. The merger:
    - reconciles the latest integration tip into the ticket and integrates it per the selected strategy;
    - resolves unambiguous conflicts and reports them;
    - pauses and asks the user for input on ambiguous conflicts.

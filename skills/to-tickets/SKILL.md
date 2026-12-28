@@ -57,7 +57,7 @@ Iterate until the user approves the breakdown.
 
 ### 5. Publish the tickets to the configured tracker
 
-Publish the approved tickets using the configured tracker document for paths, format, metadata and operations. Resolve the board location with `<setup-context skill dir>/resolve-location.sh board` from the code repo when using local files. Apply the configured `ready-for-agent` role only when triage is enabled; the tickets are agent-grabbable by construction.
+Publish the approved tickets using the configured tracker document for paths, format, metadata and operations. Resolve the board location with `<setup-context skill dir>/resolve-location.sh board` from the code repo when using local files. Apply the configured `ready-for-agent` role when triage is enabled or the tracker format requires a status line; the tickets are agent-grabbable by construction.
 
 - **Local files** → write one file per ticket in dependency order (blockers first), using the tracker's numbering and recording each blocker. Use the per-ticket file template below: one ticket per file, never a single combined file.
 - **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue (tracker doc's operation).
@@ -66,20 +66,26 @@ Work the **frontier**: any ticket whose blockers are all done. For a purely line
 
 Do NOT close or modify any parent issue.
 
-The templates below are the default per-ticket formats; explicit tracker format, numbering and metadata from the configured tracker document win. Apply the `ready-for-agent` status line only when triage is enabled; omit it otherwise.
+The templates below are the default per-ticket formats: use `<local-ticket-template>` for local files and `<issue-template>` for a real tracker. Explicit tracker format, numbering and metadata from the configured tracker document win, and the default templates yield to them: a tracker that requires a status line or other metadata gets it regardless of triage, while triage-disabled trackers without such metadata omit the status line. Include the `**Status:**` line (with the configured `ready-for-agent` role) only when triage is enabled or the tracker format requires a status line.
 
 <local-ticket-template>
 
 # <NN>: <Ticket title>
 
-**What to build:** the end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
-
-**Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
-
 **Status:** ready-for-agent
+
+## What to build
+
+The end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
+
+## Acceptance criteria
 
 - [ ] Acceptance criterion 1
 - [ ] Acceptance criterion 2
+
+## Blocked by
+
+The numbers/titles of the tickets that gate this one, or "None (can start immediately)".
 
 </local-ticket-template>
 

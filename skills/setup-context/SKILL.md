@@ -90,7 +90,7 @@ Temporary reports and handoffs are never recorded here (they use the OS temp dir
 
 ### 4. Confirm + edit
 
-Show a draft of everything step 5 writes and let the user edit it first. The `## Agent skills` block gets one line per decision from sections A–D, section A's first (e.g. "Store: context repo" or "Store: in-repo" / "Issues: GitHub via `gh`, triage labels on; see `issue-tracker.md` in the config home" / "Layout: single-context").
+Show a draft of everything step 5 writes and let the user edit it first. The `## Agent skills` block gets one line per decision from sections A–D, section A's first (e.g. "Store: context repo" or "Store: in-repo" / "Issues: GitHub via `gh`, triage labels on; see `issue-tracker.md` in the config home" / "Layout: single-context"). On GitLab, the draft's `Issues:` line ends with: "Write merge request (MR) descriptions with the `pr` skill."
 
 ### 5. Write
 
@@ -100,8 +100,6 @@ Show a draft of everything step 5 writes and let the user edit it first. The `##
 - **In-repo context** -> the code repo's instructions file, auto-loaded by the harness, so its lines may reference the convention docs directly (e.g. "see `docs/agents/issue-tracker.md`"). `AGENTS.md` at the repo root if it exists, else `CLAUDE.md` if that exists; if neither, ask the user which to create; never pick for them, never create one when the other exists.
 
 If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate.
-
-On GitLab, end the `Issues:` line with: "Write merge request (MR) descriptions with the `pr` skill."
 
 **Write the convention docs** into the same **config home**, per the choices: `issue-tracker.md` is **always written** (from [issue-tracker-github.md](./issue-tracker-github.md), [issue-tracker-gitlab.md](./issue-tracker-gitlab.md), or [issue-tracker-local.md](./issue-tracker-local.md) to match section B, or from the user's description for "other"). Triage on -> also `triage-labels.md` from [triage-labels.md](./triage-labels.md) with the user's mappings; when section C ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`). Section E -> also `artifact-locations.md` from the seed [artifact-locations.md](./artifact-locations.md), the five class lines filled from section E's answers (durable classes only; custom paths carry `{branch}` as recorded). Re-running updates them in place.
 
