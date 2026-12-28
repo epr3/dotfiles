@@ -1,6 +1,6 @@
 # 03: Align research and wayfinding
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -10,10 +10,14 @@ Align wording, structure, behavior and supporting prose with Upstream at a4351dd
 
 ## Acceptance criteria
 
-- [ ] Research notes use the configured Artifact location and retain source references.
-- [ ] A research ticket blocks the discussion that needs its results; configured claiming and blocking conventions remain intact.
-- [ ] An empty frontier with unspecified scope prompts the user about ticketing the remainder.
+- [x] Research notes use the configured Artifact location and retain source references.
+- [x] A research ticket blocks the discussion that needs its results; configured claiming and blocking conventions remain intact.
+- [x] An empty frontier with unspecified scope prompts the user about ticketing the remainder.
 
 ## Blocked by
 
 None (can start immediately)
+
+## Comments
+
+Implemented on `upstream-skills-alignment` in `0a7737d` (`docs(skills): align wayfinder with upstream`). Aligned `wayfinder` to Upstream `a4351dd7ce7ab86cc94a183efb05abaccbae2470`: a research ticket always blocks a grilling ticket where its findings are discussed; an empty frontier prompts the user to ticket remaining **Not yet specified** scope; prototype tickets load the `prototype` skill; research subagents use fresh context; `## Decisions so far` semantics preserved. `research` already matched Upstream while keeping the local `research` artifact-location resolution and source citations. Local configured claiming and blocking conventions retained. Checks: 12/12 content/reference assertions, `git diff --check`, references and scripts exist. Code review: no remaining findings. No live tracker walkthrough (prose-only change); no maintained suite.
