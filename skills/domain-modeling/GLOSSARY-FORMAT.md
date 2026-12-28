@@ -16,11 +16,11 @@ The domain-language artifact is **`GLOSSARY.md`**, and its multi-context index i
 _Avoid_: Purchase, transaction
 
 **Invoice**:
-A request for payment sent to a customer after delivery.
+A request for payment for an **Order**, sent to its **Customer** after delivery.
 _Avoid_: Bill, payment request
 
 **Customer**:
-A person or organization that places orders.
+A person or organization that places an **Order**.
 _Avoid_: Client, buyer, account
 ```
 
@@ -28,6 +28,7 @@ _Avoid_: Client, buyer, account
 
 - **Be opinionated.** When multiple words exist for the same concept, pick the best one and list the others under `_Avoid_`.
 - **Keep definitions tight.** One or two sentences max. Define what it IS, not what it does.
+- **Bold other glossary terms inside a definition.** When a definition mentions another term, write it as `**Order**`, and let the sentence around it say how the two relate.
 - **Only include terms specific to this project's context.** General programming concepts (timeouts, error types, utility patterns) don't belong even if the project uses them extensively. Before adding a term, ask: is this a concept unique to this context, or a general programming concept? Only the former belongs.
 - **Group terms under subheadings** when natural clusters emerge. If all terms belong to a single cohesive area, a flat list is fine.
 
@@ -38,7 +39,7 @@ Context files stay small by **splitting, summarizing, and deleting**. Summarize 
 - **Size valve = split.** When a glossary outgrows quick scanning (rule of thumb: ~40 terms or ~200 lines), promote it along the code structure: root `GLOSSARY.md` -> `GLOSSARY-MAP.md` + per-dir `GLOSSARY.md` files (the multi-context mechanism below). Terms move whole; split is a relocation, not a rewrite.
 - **Prune the dead.** A renamed concept's old name joins the successor's `_Avoid_` list; a concept that's genuinely obsolete is simply deleted; the glossary is the working set, and git history keeps the past.
 - **Accumulating sections crystallise, then trim.** Before replacing a dialogue exchange or clearing a resolved ambiguity, fold what it taught into the term entries themselves (the definition sentence or `_Avoid_` list); then the dialogue keeps only the few exchanges that best mark boundaries, and "Flagged ambiguities" holds only *open* flags.
-- **ADRs that no longer matter can be deleted.** Where the history of the reversal is itself worth keeping, mark `superseded` and reference the successor instead ([ADR-FORMAT.md](./ADR-FORMAT.md)).
+- **ADRs that no longer matter can be deleted.** The code is the source of truth for what the app does; when a decision changes, write a new ADR for the new decision, list the old approach in its Considered Options, and delete the old ADR ([ADR-FORMAT.md](./ADR-FORMAT.md)).
 
 ## Where it lives: the context store
 
