@@ -28,12 +28,13 @@ Look at the current state. Read whatever exists; don't assume:
 - the repo's own agent-instructions file: does an `## Agent skills` block from a prior run already exist? (Re-running updates it in place.)
 - what the repo resolves to today: run the numbered procedure in [GLOSSARY-FORMAT.md](../domain-modeling/GLOSSARY-FORMAT.md) → *Resolving the context store*, which also fixes the vocabulary used from here on. Then look at what's on disk: a **context repo** at `${AGENT_CONTEXT_HOME:-<harness ctx dir>}/<slug>`? a **context worktree** for the current branch? existing `domain.md` / `GLOSSARY.md` / `GLOSSARY-MAP.md`
 - in-tree `GLOSSARY.md` / `GLOSSARY-MAP.md` / `docs/adr/` in the code repo: either a prior **in-repo context** choice or leftovers from an older setup; don't move anything yet, section A decides what it is.
+- legacy `CONTEXT.md` / `CONTEXT-MAP.md` at the repo root: if a legacy file exists and is a glossary of domain terms (not, say, the agent context file `CLAUDE.md` links to), offer to `git mv` it to its `GLOSSARY` name and rewrite those names in the domain doc (`docs/agents/domain.md` when in-repo, `.agents/domain.md` under a context repo).
 - is the `triage` skill installed (a `triage` folder beside this one, or `triage` among the available skills)? Decides whether section C runs at all.
-- monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, a populated `packages/*` with its own `src/`. Their absence means single-context, which is almost every repo.
+- [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 
 ### 3. Present + ask
 
-Summarise what's present and what's missing. Then take the sections in order, as **round**s in the `grilling` skill's question format. Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it. Section B depends on A's answer and C on B's, so they land in later rounds.
+Summarise what's present and what's missing. Then take the sections in order, as **round**s in the `grilling` skill's question format. Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (section C when `triage` isn't installed, section D when there's only one bounded context). Section B depends on A's answer and C on B's, so they land in later rounds.
 
 **Section A: Context store.** This picks a *model*, not a location; the location follows from it.
 
@@ -57,7 +58,9 @@ If explore found in-tree context and the user picks **context repo**, offer to m
 
 Propose the tracker matching the remote found in explore; local files when there's no remote or the user prefers.
 
-The GitHub/GitLab seeds carry a **PRs (MRs) as a request surface** flag, default **off**: leave it off and don't raise it. On means `triage` pulls *external* PRs into the same queue, roles, and states as issues; a user who wants that flips the flag in `issue-tracker.md` (config home) later. Local files / other: no PRs, nothing to record.
+A GitHub or GitLab tracker needs a reachable repo. When the user picks one and no `git remote` points at that host, get the repo URL from them and wire it up (`git init` if needed, `git remote add origin <url>`) before going further. Done when `gh repo view` / `glab repo view` prints the project from inside this directory; if it can't, stop and tell the user what's missing.
+
+The GitHub/GitLab seeds carry a **PRs (MRs) as a request surface** flag, defaulted **off**: leave it off. `yes` means `triage` pulls *external* PRs into the same queue, roles, and states as issues; a user who wants that flips the flag in `issue-tracker.md` (config home) later. Local files / other: no PRs, nothing to record.
 
 **Section C: Triage labels.** Skip entirely when the `triage` skill isn't installed; an uninstalled skill needs no labels. Otherwise it applies if section B chose a tracker, or chose local files and the user wants a triage flow (state then lives as a `Status:` line per ticket file).
 
@@ -66,12 +69,12 @@ The GitHub/GitLab seeds carry a **PRs (MRs) as a request surface** flag, default
 - **No triage** (default): skills create/read tickets and issues with no label conventions.
 - **Yes**: record the five canonical roles, each overridable to match existing labels (seed table: [triage-labels.md](./triage-labels.md)): `needs-triage` (maintainer evaluates), `needs-info` (waiting on reporter), `ready-for-agent` (fully specified, AFK-ready), `ready-for-human`, `wontfix`. `to-tickets` publishes approved fully specified slices straight to `ready-for-agent` (agent-grabbable by construction, no re-triage); only slices left underspecified open `needs-triage`. `implement` treats `ready-for-agent` as the pick-up signal.
 
-**Section D: Domain docs layout.** No monorepo signals in explore -> **single-context**, one `GLOSSARY.md` at the glossary destination (the context-home default); write it without asking (at the recorded `glossary` destination, via [resolve-location.sh](./resolve-location.sh)). Signals found -> confirm which:
+**Section D: Domain docs layout.** Only one bounded context in explore -> **single-context**, one `GLOSSARY.md` at the glossary destination (the context-home default); write it without asking (at the recorded `glossary` destination, via [resolve-location.sh](./resolve-location.sh)). Several bounded contexts -> confirm which:
 
-> The skills read `GLOSSARY.md` for the project's domain language. Need to know: one global context or multiple (e.g. monorepo, separate frontend/backend) -> look in the right place.
+> The skills read `GLOSSARY.md` for the project's domain language. Need to know: one global context or multiple (e.g. separate frontend/backend bounded contexts) -> look in the right place.
 
 - **Single-context**: one `GLOSSARY.md` at the glossary destination. Most repos.
-- **Multi-context**: `GLOSSARY-MAP.md` -> per-context `GLOSSARY.md` files (mirroring the code's dirs). Typically monorepo.
+- **Multi-context**: `GLOSSARY-MAP.md` -> per-context `GLOSSARY.md` files (mirroring the code's dirs). When exploration found several bounded contexts.
 
 **Section E: Artifact locations.** Each durable artifact class records its own destination, one line per class in `artifact-locations.md` at the **config home**; consumers resolve per class with [resolve-location.sh](./resolve-location.sh) (contract in [artifact-locations.md](./artifact-locations.md)). Values: `context` (the context worktree, or the code repo root under in-repo context), `code` (the code repo's worktree), or `custom:<path>` with `{branch}` = the current code branch; a custom path without `{branch}` gets `/<branch>` appended on record, so a **context repo**'s branches never mix outputs even for identical artifact names.
 
@@ -98,7 +101,9 @@ Show a draft of everything step 5 writes and let the user edit it first. The `##
 
 If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate.
 
-**Write the convention docs** into the same **config home**, per the choices: `issue-tracker.md` is **always written** (from [issue-tracker-github.md](./issue-tracker-github.md), [issue-tracker-gitlab.md](./issue-tracker-gitlab.md), or [issue-tracker-local.md](./issue-tracker-local.md) to match section B, or from the user's description for "other"). Triage on -> also `triage-labels.md` from [triage-labels.md](./triage-labels.md) with the user's mappings. Section E -> also `artifact-locations.md` from the seed [artifact-locations.md](./artifact-locations.md), the five class lines filled from section E's answers (durable classes only; custom paths carry `{branch}` as recorded). Re-running updates them in place.
+On GitLab, end the `Issues:` line with: "Write merge request (MR) descriptions with the `pr` skill."
+
+**Write the convention docs** into the same **config home**, per the choices: `issue-tracker.md` is **always written** (from [issue-tracker-github.md](./issue-tracker-github.md), [issue-tracker-gitlab.md](./issue-tracker-gitlab.md), or [issue-tracker-local.md](./issue-tracker-local.md) to match section B, or from the user's description for "other"). Triage on -> also `triage-labels.md` from [triage-labels.md](./triage-labels.md) with the user's mappings; when section C ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`). Section E -> also `artifact-locations.md` from the seed [artifact-locations.md](./artifact-locations.md), the five class lines filled from section E's answers (durable classes only; custom paths carry `{branch}` as recorded). Re-running updates them in place.
 
 **Then scaffold the context home.** **In-repo context**: create `GLOSSARY.md` (or `GLOSSARY-MAP.md` + per-context stubs) and `docs/adr/` at the code repo root, seed `domain.md` into `docs/agents/` (the config home, beside the convention docs), commit with the code; the scripts below don't apply, plain git carries it. **Context repo** (default): continue below.
 
@@ -117,4 +122,4 @@ You edit this context directly in the **context worktree**; `offload-context` co
 
 ### 6. Done
 
-Tell user: machine-wide defaults block installed, already present, or updated from a drifted copy; which choices were recorded in the `## Agent skills` block and convention docs at the config home; where `domain.md` + context now live and which skills read them. Block and docs are plain markdown; edit them directly later; re-run only to switch **context store** / tracker or restart.
+Tell the user the setup is complete. Mention: machine-wide defaults block installed, already present, or updated from a drifted copy; which choices were recorded in the `## Agent skills` block and convention docs at the config home; where `domain.md` + context now live and which skills read them. Block and docs are plain markdown; edit them directly later; re-running this skill is only necessary to switch **context store** / tracker or restart from scratch.

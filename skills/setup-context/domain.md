@@ -20,14 +20,19 @@ If none of these exist, **proceed silently**. Don't flag the absence; don't sugg
 
 ```
 GLOSSARY.md
+docs/adr/
+  ...
 ```
 
 **Multi-context** (`GLOSSARY-MAP.md` at the worktree root):
 
 ```
 GLOSSARY-MAP.md
+docs/adr/                 ← system-wide decisions
 src/ordering/GLOSSARY.md
+src/ordering/adr/         ← context-specific decisions
 src/billing/GLOSSARY.md
+src/billing/adr/
 ```
 
 ## Use the glossary's vocabulary
