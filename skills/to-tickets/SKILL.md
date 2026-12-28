@@ -66,26 +66,20 @@ Work the **frontier**: any ticket whose blockers are all done. For a purely line
 
 Do NOT close or modify any parent issue.
 
-The templates below are the default per-ticket formats: use `<local-ticket-template>` for local files and `<issue-template>` for a real tracker. Explicit tracker format, numbering and metadata from the configured tracker document win, and the default templates yield to them: a tracker that requires a status line or other metadata gets it regardless of triage, while triage-disabled trackers without such metadata omit the status line. Include the `**Status:**` line (with the configured `ready-for-agent` role) only when triage is enabled or the tracker format requires a status line.
+The templates below are the default per-ticket formats: use `<local-ticket-template>` for local files and `<issue-template>` for a real tracker. Explicit tracker format, numbering and metadata from the configured tracker document win, and the default templates yield to them: a tracker that requires a status line or other metadata gets it regardless of triage, while triage-disabled trackers without such metadata omit the status line.
 
 <local-ticket-template>
 
 # <NN>: <Ticket title>
 
-**Status:** ready-for-agent
+**What to build:** the end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
 
-## What to build
+**Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
 
-The end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
-
-## Acceptance criteria
+**Status:** ready-for-agent <!-- include only when triage is enabled or the tracker format requires a status line; otherwise omit -->
 
 - [ ] Acceptance criterion 1
 - [ ] Acceptance criterion 2
-
-## Blocked by
-
-The numbers/titles of the tickets that gate this one, or "None (can start immediately)".
 
 </local-ticket-template>
 

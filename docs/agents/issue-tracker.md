@@ -4,7 +4,7 @@ Issues and specs for this repo live as markdown files under `.scratch/` at the b
 
 ## Ticket format
 
-`/to-tickets` writes one file per ticket under `.scratch/<feature-slug>/issues/` following that skill's per-ticket template: `<NN>-<slug>.md` numbered from `01` in dependency order (blockers first), H1 `# <NN>: <title>`, `**Status:** ready-for-agent` when triage is enabled or the tracker format requires a status line, `## What to build`, `## Acceptance criteria`, and `## Blocked by`. Explicit tracker format, numbering and metadata win. A feature dir carries a `spec.md`; a dir carrying a `map.md` instead is a `wayfinder` effort.
+`/to-tickets` writes one file per ticket under `.scratch/<feature-slug>/issues/` following this repo's explicit local ticket format, which overrides the skill's default template: `<NN>-<slug>.md` numbered from `01` in dependency order (blockers first), H1 `# <NN>: <title>`, `**Status:** ready-for-agent` as the tracker's state marker, `## What to build`, `## Acceptance criteria`, and `## Blocked by`. A feature dir carries a `spec.md`; a dir carrying a `map.md` instead is a `wayfinder` effort.
 
 This tracker has no label mechanism; use each skill's status and blocking conventions. On a real tracker, the triage skills' label strings and mappings apply as the `triage` skill describes.
 
