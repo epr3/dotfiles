@@ -3,6 +3,10 @@
   "theme": {
     "name": "catppuccin"
   },
+  "scroll": {
+    "speed": 1,
+    "acceleration": false
+  },
   "session": {
     "sidebar": "hide"
   },
